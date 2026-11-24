@@ -34,7 +34,8 @@ export const saveKnownIds = (ids: string[]): Promise<void> => chrome.storage.loc
 
 export const loadCollapsedStatuses = async (): Promise<string[]> => {
   const stored = await chrome.storage.local.get(COLLAPSED_KEY);
-  return (stored[COLLAPSED_KEY] as string[] | undefined) ?? [];
+  const value = stored[COLLAPSED_KEY];
+  return Array.isArray(value) ? (value as string[]) : [];
 };
 
 export const saveCollapsedStatuses = (statuses: string[]): Promise<void> =>

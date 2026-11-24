@@ -12,7 +12,8 @@ export const createCollapsedState = () => {
     isCollapsed: (status: string) => isCollapsed(collapsed, status),
     toggle: (status: string) => {
       collapsed = toggleCollapsed(collapsed, status);
-      void saveCollapsedStatuses(collapsed);
+      // A $state proxy is stored as a plain object, not a list, so save a real array.
+      void saveCollapsedStatuses([...collapsed]);
     },
   };
 };
