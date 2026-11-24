@@ -43,12 +43,18 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0;
-    border: 0;
-    background: none;
+    padding: 3px 12px 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    backdrop-filter: blur(6px);
     color: inherit;
     font: inherit;
     cursor: pointer;
+  }
+  /* The tint sits on the page color, not on the radar behind, so the label stays readable. */
+  .toggle .chip {
+    background: color-mix(in srgb, var(--tint) 22%, var(--background));
   }
   .arrow {
     width: 1em;
