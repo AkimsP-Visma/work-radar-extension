@@ -6,6 +6,7 @@
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
   import type { SourceName } from '../shared/types.ts';
   import ItemCard from './ItemCard.svelte';
+  import JiraStatusGroups from './JiraStatusGroups.svelte';
 
   const COLUMNS: SourceName[] = ['github', 'jira'];
   const COLUMN_TITLES: Record<SourceName, string> = { github: 'GitHub', jira: 'Jira' };
@@ -46,11 +47,15 @@
               {@const items = snapshotState.current.sections[key]}
               <section>
                 <h2>{title} <span class="muted">({items.length})</span></h2>
-                {#each items as item (item.id)}
-                  <ItemCard {item} />
+                {#if column === 'jira'}
+                  <JiraStatusGroups {items} />
                 {:else}
-                  <p class="muted">Nothing here.</p>
-                {/each}
+                  {#each items as item (item.id)}
+                    <ItemCard {item} />
+                  {:else}
+                    <p class="muted">Nothing here.</p>
+                  {/each}
+                {/if}
               </section>
             {/each}
           {/if}

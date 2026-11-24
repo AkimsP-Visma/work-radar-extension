@@ -59,3 +59,31 @@ button.primary {
 .error {
   color: var(--bad);
 }
+
+.chip {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.chip.good {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+.chip.bad {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.chip.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+/* A tint of the source color keeps the theme's text readable in light and dark mode. */
+.chip.tinted {
+  border-color: var(--tint, var(--border));
+  background: color-mix(in srgb, var(--tint, transparent) 22%, transparent);
+}

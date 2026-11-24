@@ -7,7 +7,13 @@ The dashboard is a page of the extension built from small components: a page tha
 - **The two columns come from a CSS grid with automatic columns.** Each column needs at least 560 px, so two fit side by side on a wide screen and one stacks under the other on a narrow one, with no script measuring the window.
 - **Columns are grouped by source, not by importance.** The user asked for GitHub on one side and Jira on the other, so each section declares which source it belongs to.
 - **Label chips are a tint, not a copy of GitHub's chip.** A fixed light-on-dark or dark-on-light text color cannot stay readable on every GitHub color in both themes. A border and a faint background tint of the label color with the theme's own text color stays readable everywhere.
+- **Jira issues are grouped when rendered, from a flat list.** The stored snapshot keeps each Jira section as the list the query returned, so the order the user's own filter defines survives inside each group, and grouping can change without touching what is stored.
+- **The group order follows the development cycle.** "Test NOK" is listed before "In Progress" because it moves a ticket backwards: the ticket has to be taken back into "In Progress", so it sits just ahead of the status it returns to.
+- **One table holds the workflow order and the colors.** Position in the table is the order and the color sits next to the name, so the two cannot drift apart when a status is added.
+- **Statuses match ignoring letter case, and unknown ones go last.** Status names are editable in Jira. A renamed or new status still appears, in a neutral color after the known groups, instead of disappearing.
+- **Colors follow the workflow.** Early statuses are cool greys and purples, work in progress is blue, review is cyan and teal, testing is lime and yellow, "Test NOK" is red and "PO ACCEPTANCE" is green. The chips use the same tint treatment as labels, so they stay readable in both themes.
 - **Ages are computed when rendered.** The snapshot stores timestamps, so an age is never stored and cannot go stale.
 
 ## Constraints and limitations
+- The thirteen workflow statuses are fixed in the extension. A status added to the Jira workflow shows up in a neutral color after the known groups until it is added to the table.
 - The age shown in the header and on cards is computed at render time and does not tick while the page stays open; it moves on the next snapshot.

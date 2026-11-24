@@ -42,6 +42,43 @@ A Jira card SHALL show the summary as a link that opens the issue in a new tab, 
 - **WHEN** an issue has no priority
 - **THEN** no priority chip is shown
 
+### Requirement: Group Jira issues by status
+Each Jira section SHALL group its issues under a heading that shows the status and the number of issues in it. Issues SHALL keep their incoming order inside a group, status names SHALL be matched ignoring letter case, and a status without issues SHALL NOT be shown.
+
+#### Scenario: Order inside a group
+- **WHEN** three In Progress issues arrive in the order A-1, A-3, A-4
+- **THEN** they are shown in that order under the In Progress heading
+
+#### Scenario: Different letter case
+- **WHEN** one issue is in "PO ACCEPTANCE" and another in "po acceptance"
+- **THEN** both are shown under one group
+
+#### Scenario: Status without issues
+- **WHEN** no issue is in "Testing"
+- **THEN** no "Testing" heading is shown
+
+### Requirement: Order status groups by the workflow
+Status groups SHALL follow the workflow order Open, To Do, Ready for grooming, Ready for dev, In design, Test NOK, In Progress, Awaiting Support, Code Review, Waiting to Merge, Ready for Test, Testing, PO ACCEPTANCE. A status outside that list SHALL come after the listed ones, in the order it first appears.
+
+#### Scenario: Workflow order
+- **WHEN** the assigned issues are in the statuses Testing, Open and Code Review, in that order
+- **THEN** the groups appear as Open, Code Review, Testing
+
+#### Scenario: Status outside the workflow
+- **WHEN** an issue is in a status such as "Blocked" that is not in the list
+- **THEN** its group appears after every group from the list
+
+### Requirement: Color Jira statuses
+Each status of the workflow SHALL have its own color, used as the border and a light tint of the status chip on a card and of the chip in the group heading, with the theme's text color kept. A status outside the workflow SHALL use a neutral border.
+
+#### Scenario: Known status
+- **WHEN** an issue is in "Test NOK"
+- **THEN** its card chip and its group heading chip share one color that no other workflow status has
+
+#### Scenario: Unknown status
+- **WHEN** an issue is in a status outside the workflow
+- **THEN** its chips have a neutral border and no tint
+
 ### Requirement: Color GitHub labels
 A GitHub label chip SHALL use the label's GitHub color for its border and as a light tint of its background, and SHALL keep the theme's text color. A label without a color, and every Jira label, SHALL use a neutral border.
 

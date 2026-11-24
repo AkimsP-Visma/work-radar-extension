@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatAge } from '../shared/format-age.ts';
+  import { statusColor } from '../shared/jira-statuses.ts';
   import type { CheckState, ReviewDecision, WorkItem } from '../shared/types.ts';
 
   const REVIEW_LABELS: Record<ReviewDecision, string> = {
@@ -55,11 +56,11 @@
         <span class="chip {CHECK_TONES[item.checkState]}">{CHECK_LABELS[item.checkState]}</span>
       {/if}
     {:else}
-      <span class="chip">{item.status}</span>
+      <span class="chip tinted" style:--tint={statusColor(item.status)}>{item.status}</span>
       {#if item.priority}<span class="chip">{item.priority}</span>{/if}
     {/if}
     {#each item.labels as label (label.name)}
-      <span class="chip label" style:--label-color={label.color}>{label.name}</span>
+      <span class="chip tinted" style:--tint={label.color}>{label.name}</span>
     {/each}
   </div>
 </article>
@@ -87,28 +88,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-  }
-  .chip {
-    padding: 1px 8px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 12px;
-  }
-  .chip.good {
-    color: var(--good);
-    border-color: var(--good);
-  }
-  .chip.bad {
-    color: var(--bad);
-    border-color: var(--bad);
-  }
-  .chip.warn {
-    color: var(--warn);
-    border-color: var(--warn);
-  }
-  /* A tint of the GitHub color keeps the theme's text readable in light and dark mode. */
-  .chip.label {
-    border-color: var(--label-color, var(--border));
-    background: color-mix(in srgb, var(--label-color, transparent) 22%, transparent);
   }
 </style>
