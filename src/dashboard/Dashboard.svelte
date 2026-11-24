@@ -3,6 +3,7 @@
   import { formatAge } from '../shared/format-age.ts';
   import { requestRefresh } from '../shared/messages.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
+  import RadarBackdrop from '../shared/RadarBackdrop.svelte';
   import SetupNotice from '../shared/SetupNotice.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
   import type { SourceName } from '../shared/types.ts';
@@ -22,6 +23,8 @@
     isRefreshing = false;
   };
 </script>
+
+<RadarBackdrop isAlert={snapshotState.hasWaitingItems} isCentered />
 
 <main>
   <header>

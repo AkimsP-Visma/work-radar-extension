@@ -32,3 +32,18 @@ The popup, dashboard and settings page SHALL use a light palette or a dark palet
 #### Scenario: Dark system theme
 - **WHEN** the system prefers a dark theme
 - **THEN** the pages render with dark backgrounds and light text
+
+### Requirement: Show a radar animation behind the popup and dashboard
+The popup and dashboard SHALL show a faint animated radar behind their content. It SHALL be teal and slow while nothing waits on the user, and orange, faster and with pulsing blips while something does. It SHALL NOT receive clicks and SHALL animate regardless of the system's reduced-motion preference.
+
+#### Scenario: Nothing waits
+- **WHEN** no review is requested and no assigned Jira issue is in an actionable status
+- **THEN** a slow teal radar sweep is shown behind the content
+
+#### Scenario: Something waits
+- **WHEN** at least one item waits on the user
+- **THEN** a faster orange sweep with pulsing blips is shown behind the content
+
+#### Scenario: Animations disabled in the system
+- **WHEN** the system has animations turned off
+- **THEN** the radar still moves

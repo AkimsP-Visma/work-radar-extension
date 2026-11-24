@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RadarBackdrop from '../shared/RadarBackdrop.svelte';
   import { requestRefresh } from '../shared/messages.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
   import SetupNotice from '../shared/SetupNotice.svelte';
@@ -18,6 +19,8 @@
   const openDashboard = () => chrome.tabs.create({ url: chrome.runtime.getURL(DASHBOARD_PATH) });
   const openSettings = () => chrome.runtime.openOptionsPage();
 </script>
+
+<RadarBackdrop isAlert={snapshotState.hasWaitingItems} />
 
 <main>
   <h1>Work Radar</h1>

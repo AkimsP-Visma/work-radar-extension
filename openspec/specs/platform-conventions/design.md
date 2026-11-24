@@ -7,6 +7,7 @@ The two hosts are the extension's permission boundary: the browser lets it call 
 - **Hosts are constants, not settings.** A configurable Jira address would need a configurable permission and a prompt for it. One site keeps the permission list short.
 - **Everything stays in local extension storage.** It is the only place both the background worker and the pages can read, and it never leaves the machine. Browser sync storage would copy credentials to other devices, so it is not used.
 - **Pages share one color palette defined by CSS variables.** Light and dark values are declared once, so a page cannot drift from the theme.
+- **The radar is one shared component with CSS-only animation.** The popup and dashboard mount the same backdrop, switched by one flag derived from the same definition of what waits on the user that drives the badge. It is a fixed, low-opacity layer behind the content, faded toward its edges, so text contrast is unaffected. The dashboard centers the radar; the popup keeps it off-center toward the top right, which suits its small size. It ignores the reduced-motion preference on purpose: the owner runs with system animations off and still wants it, and it is too faint to distract.
 
 ## Constraints and limitations
 - Local extension storage is not encrypted. Anyone with access to the user's browser profile can read the saved tokens.
