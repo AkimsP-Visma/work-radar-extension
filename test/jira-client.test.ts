@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createJiraClient } from '../src/shared/jira-client.ts';
+
+const credentials = {
+  baseUrl: 'https://example.atlassian.net/',
+  email: 'me@example.com',
+  token: 'secret-token',
+};
+
+const jsonResponse = (body, init = {}) =>
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+    ...init,
+  });
+
+const recordingFetch = (response) => {
+  const calls = [];
+  const fetchFn = async (url, options) => {
+    calls.push({ url, options });
+    return response;
+  };
+  return { fetchFn, calls };
+};
+
+test('searches with basic auth against the v2 search endpoint', async () => {
+  const { fetchFn, calls } = recordingFetch(jsonResponse({ issues: [] }));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await client.searchIssues('assignee = currentUser()');
+
+  const url = new URL(calls[0].url);
+  assert.equal(url.origin + url.pathname, 'https://example.atlassian.net/rest/api/2/search/jql');
+  assert.equal(url.searchParams.get('jql'), 'assignee = currentUser()');
+  assert.equal(url.searchParams.get('fields'), 'summary,status,priority,issuetype,labels,updated');
+  assert.equal(
+    calls[0].options.headers.Authorization,
+    `Basic ${btoa('me@example.com:secret-token')}`,
+  );
+  assert.equal(calls[0].options.redirect, 'manual');
+});
+
+test('returns issues mapped into work items', async () => {
+  const body = {
+    issues: [
+      {
+        key: 'ABC-1',
+        fields: {
+          summary: 'Hello',
+          status: { name: 'To Do', statusCategory: { key: 'new' } },
+          priority: null,
+          issuetype: { name: 'Task' },
+          labels: [],
+          updated: '2026-11-23T08:00:00.000+0000',
+        },
+      },
+    ],
+  };
+  const { fetchFn } = recordingFetch(jsonResponse(body));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  const items = await client.searchIssues('project = ABC');
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].url, 'https://example.atlassian.net/browse/ABC-1');
+});
+
+test('reports a rejected token with the http status', async () => {
+  const { fetchFn } = recordingFetch(new Response('nope', { status: 401 }));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await assert.rejects(client.searchIssues('project = ABC'), /Jira rejected the request \(401\)/);
+});
+
+test('treats a redirect as a wrong base url or sign-in page', async () => {
+  const redirect = { type: 'opaqueredirect', status: 0, ok: false };
+  const { fetchFn } = recordingFetch(redirect);
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await assert.rejects(client.searchIssues('project = ABC'), /redirected/);
+});
+
+test('treats an html page as a wrong base url', async () => {
+  const html = new Response('<html></html>', {
+    status: 200,
+    headers: { 'content-type': 'text/html' },
+  });
+  const { fetchFn } = recordingFetch(html);
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await assert.rejects(client.searchIssues('project = ABC'), /not JSON/);
+});

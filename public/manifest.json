@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Work Radar",
+  "version": "0.1.0",
+  "description": "Your pull requests and Jira issues in one badge and one dashboard.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://api.github.com/*", "https://vismahorizon.atlassian.net/*"],
+  "background": { "service_worker": "service-worker.js", "type": "module" },
+  "action": { "default_popup": "src/popup/popup.html" },
+  "options_ui": { "page": "src/options/options.html", "open_in_tab": true }
+}

@@ -1,0 +1,84 @@
+<script lang="ts">
+  import { formatAge } from '../shared/format-age.ts';
+  import { requestRefresh } from '../shared/messages.ts';
+  import { SECTION_DEFINITIONS } from '../shared/sections.ts';
+  import SetupNotice from '../shared/SetupNotice.svelte';
+  import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
+  import type { SourceName } from '../shared/types.ts';
+  import ItemCard from './ItemCard.svelte';
+
+  const COLUMNS: SourceName[] = ['github', 'jira'];
+
+  const snapshotState = createSnapshotState();
+  let isRefreshing = $state(false);
+
+  const refresh = async () => {
+    isRefreshing = true;
+    await requestRefresh();
+    isRefreshing = false;
+  };
+</script>
+
+<main>
+  <header>
+    <h1>Work Radar</h1>
+    {#if snapshotState.current}
+      <span class="muted">Updated {formatAge(snapshotState.current.refreshedAt)} ago</span>
+    {/if}
+    <button onclick={refresh} disabled={isRefreshing}>{isRefreshing ? 'Refreshing...' : 'Refresh'}</button>
+  </header>
+
+  <SetupNotice />
+
+  {#if snapshotState.current}
+    {#each Object.entries(snapshotState.current.errors) as [source, message] (source)}
+      <p class="error">{source}: {message}</p>
+    {/each}
+
+    <div class="columns">
+      {#each COLUMNS as column (column)}
+        <div class="column">
+          {#each SECTION_DEFINITIONS.filter((section) => section.source === column) as { key, title } (key)}
+            {@const items = snapshotState.current.sections[key]}
+            <section>
+              <h2>{title} <span class="muted">({items.length})</span></h2>
+              {#each items as item (item.id)}
+                <ItemCard {item} />
+              {:else}
+                <p class="muted">Nothing here.</p>
+              {/each}
+            </section>
+          {/each}
+        </div>
+      {/each}
+    </div>
+  {:else}
+    <p class="muted">Nothing loaded yet.</p>
+  {/if}
+</main>
+
+<style>
+  main {
+    padding: 24px 32px 48px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    flex: 1;
+  }
+  h2 {
+    margin: 28px 0 8px;
+    font-size: 16px;
+  }
+  /* Two columns (GitHub left, Jira right) once each can have 560px; otherwise they stack. */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+    gap: 0 40px;
+    align-items: start;
+  }
+</style>
