@@ -13,14 +13,32 @@ export interface JiraCredentials {
   fetchFn?: typeof fetch;
 }
 
+export interface JiraTransition {
+  id: string;
+  targetStatus: string;
+}
+
 export interface JiraClient {
   searchIssues(jql: string): Promise<JiraItem[]>;
+  getTransitions(issueKey: string): Promise<JiraTransition[]>;
+  transitionIssue(issueKey: string, transitionId: string): Promise<void>;
+}
+
+interface TransitionPayload {
+  id: string;
+  name: string;
+  to?: { name: string };
+}
+
+interface RefusalPayload {
+  errorMessages?: string[];
+  errors?: Record<string, string>;
 }
 
 const isRedirect = (response: Response): boolean =>
   response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
 
-const readJson = async (response: Response): Promise<{ issues: JiraIssuePayload[] }> => {
+const readJson = async <T>(response: Response): Promise<T> => {
   if (isRedirect(response)) {
     throw new Error('Jira redirected the request: check the base url and that the API token is valid.');
   }
@@ -33,6 +51,11 @@ const readJson = async (response: Response): Promise<{ issues: JiraIssuePayload[
   return response.json();
 };
 
+const refusalReason = async (response: Response): Promise<string> => {
+  const refusal: RefusalPayload = await response.json().catch(() => ({}));
+  return [...(refusal.errorMessages ?? []), ...Object.values(refusal.errors ?? {})].join(' ');
+};
+
 export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: JiraCredentials): JiraClient => {
   const authorization = `Basic ${btoa(`${email}:${token}`)}`;
 
@@ -43,9 +66,40 @@ export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: Jir
       redirect: 'manual',
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
-    const body = await readJson(response);
+    const body = await readJson<{ issues: JiraIssuePayload[] }>(response);
     return mapJiraIssues(body.issues, baseUrl);
   };
 
-  return { searchIssues };
+  const transitionsUrl = (issueKey: string): string =>
+    `${withoutTrailingSlash(baseUrl)}/rest/api/2/issue/${encodeURIComponent(issueKey)}/transitions`;
+
+  const getTransitions = async (issueKey: string): Promise<JiraTransition[]> => {
+    const response = await fetchFn(transitionsUrl(issueKey), {
+      method: 'GET',
+      redirect: 'manual',
+      headers: { Authorization: authorization, Accept: 'application/json' },
+    });
+    const body = await readJson<{ transitions: TransitionPayload[] }>(response);
+    return body.transitions.map(({ id, name, to }) => ({ id, targetStatus: to?.name ?? name }));
+  };
+
+  // The no-check token header is needed: Jira Cloud rejects browser-origin POSTs without it (XSRF check).
+  const transitionIssue = async (issueKey: string, transitionId: string): Promise<void> => {
+    const response = await fetchFn(transitionsUrl(issueKey), {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        Authorization: authorization,
+        'Content-Type': 'application/json',
+        'X-Atlassian-Token': 'no-check',
+      },
+      body: JSON.stringify({ transition: { id: transitionId } }),
+    });
+    if (isRedirect(response)) throw new Error('Jira redirected the request: check the base url and that the API token is valid.');
+    if (response.ok) return;
+    const reason = await refusalReason(response);
+    throw new Error(`Jira refused the move (${response.status})${reason ? `: ${reason}` : '.'}`);
+  };
+
+  return { searchIssues, getTransitions, transitionIssue };
 };

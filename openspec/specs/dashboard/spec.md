@@ -98,6 +98,21 @@ Each Jira status heading SHALL be a control that hides or shows the issues of it
 - **WHEN** "PO ACCEPTANCE" is collapsed and an issue arrives in "po acceptance"
 - **THEN** that issue is hidden too
 
+### Requirement: Change a Jira issue's status from its card
+The status on a Jira card SHALL be a control. Activating it SHALL show the statuses Jira allows the issue to move to, and picking one SHALL move the issue and refresh the dashboard so the card appears in its new group. When the move fails, the card SHALL show the failure message and the issue SHALL stay where it was.
+
+#### Scenario: Pick a status
+- **WHEN** the user activates the status of an issue and picks "In Progress"
+- **THEN** the issue is moved in Jira and, after the refresh, appears in the "In Progress" group
+
+#### Scenario: No moves
+- **WHEN** Jira offers no moves for the issue
+- **THEN** the card says "No moves available."
+
+#### Scenario: Move fails
+- **WHEN** Jira refuses the move
+- **THEN** the card shows Jira's message and the issue keeps its status
+
 ### Requirement: Color GitHub labels
 A GitHub label chip SHALL use the label's GitHub color for its border and as a light tint of its background, and SHALL keep the theme's text color. A label without a color, and every Jira label, SHALL use a neutral border.
 

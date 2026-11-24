@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatAge } from '../shared/format-age.ts';
-  import { statusColor } from '../shared/jira-statuses.ts';
+  import JiraStatusMover from './JiraStatusMover.svelte';
   import type { CheckState, ReviewDecision, WorkItem } from '../shared/types.ts';
 
   const REVIEW_LABELS: Record<ReviewDecision, string> = {
@@ -56,7 +56,7 @@
         <span class="chip {CHECK_TONES[item.checkState]}">{CHECK_LABELS[item.checkState]}</span>
       {/if}
     {:else}
-      <span class="chip tinted" style:--tint={statusColor(item.status)}>{item.status}</span>
+      <JiraStatusMover {item} />
       {#if item.priority}<span class="chip">{item.priority}</span>{/if}
     {/if}
     {#each item.labels as label (label.name)}

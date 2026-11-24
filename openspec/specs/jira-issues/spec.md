@@ -59,3 +59,19 @@ The extension SHALL authenticate to Jira with the configured account email and A
 #### Scenario: Only the email is configured
 - **WHEN** the Jira email is set but the API token is empty
 - **THEN** no request is sent to Jira and no failure is reported
+
+### Requirement: Move an issue to a status Jira allows
+The extension SHALL list, for one issue, the statuses Jira allows it to move to, and SHALL move it to the one the user picks. A move that Jira refuses SHALL leave the issue unchanged and report Jira's reason.
+
+#### Scenario: List the moves
+- **WHEN** the moves of an issue in "Open" are requested
+- **THEN** exactly the statuses Jira offers from "Open" for that issue are listed
+
+#### Scenario: Move
+- **WHEN** the user picks "In Progress" for an issue
+- **THEN** the issue is moved to that status in Jira
+
+#### Scenario: Jira refuses
+- **WHEN** the move needs a field Jira says is required, such as a resolution
+- **THEN** the issue stays in its status and the message includes "Resolution is required."
+

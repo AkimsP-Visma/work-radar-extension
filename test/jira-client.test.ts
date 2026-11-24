@@ -91,3 +91,40 @@ test('treats an html page as a wrong base url', async () => {
 
   await assert.rejects(client.searchIssues('project = ABC'), /not JSON/);
 });
+
+test('lists the transitions Jira allows for an issue, named by the status they lead to', async () => {
+  const body = { transitions: [{ id: '31', name: 'Start work', to: { name: 'In Progress' } }, { id: '41', name: 'Done' }] };
+  const { fetchFn, calls } = recordingFetch(jsonResponse(body));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  const transitions = await client.getTransitions('ABC-1');
+
+  assert.equal(calls[0].url, 'https://example.atlassian.net/rest/api/2/issue/ABC-1/transitions');
+  assert.equal(calls[0].options.method, 'GET');
+  assert.deepEqual(transitions, [
+    { id: '31', targetStatus: 'In Progress' },
+    { id: '41', targetStatus: 'Done' },
+  ]);
+});
+
+test('moves an issue by posting the chosen transition id', async () => {
+  const { fetchFn, calls } = recordingFetch(new Response(null, { status: 204 }));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await client.transitionIssue('ABC-1', '31');
+
+  assert.equal(calls[0].url, 'https://example.atlassian.net/rest/api/2/issue/ABC-1/transitions');
+  assert.equal(calls[0].options.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].options.body), { transition: { id: '31' } });
+  assert.equal(calls[0].options.headers['Content-Type'], 'application/json');
+  assert.equal(calls[0].options.headers['X-Atlassian-Token'], 'no-check');
+  assert.equal(calls[0].options.redirect, 'manual');
+});
+
+test('reports why Jira refused a transition', async () => {
+  const refusal = jsonResponse({ errorMessages: [], errors: { resolution: 'Resolution is required.' } }, { status: 400 });
+  const { fetchFn } = recordingFetch(refusal);
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await assert.rejects(client.transitionIssue('ABC-1', '41'), /Jira refused the move \(400\): Resolution is required\./);
+});
