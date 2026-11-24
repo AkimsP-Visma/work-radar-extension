@@ -1,12 +1,20 @@
 <script lang="ts">
   import type { createCollapsedState } from '../shared/collapsed-state.svelte.ts';
   import { groupByStatus, statusColor } from '../shared/jira-statuses.ts';
+  import type { PullRequestCounts } from '../shared/pull-request-counts.ts';
   import type { WorkItem } from '../shared/types.ts';
   import ItemCard from './ItemCard.svelte';
 
   // One shared state, so a status collapsed in one Jira section is collapsed in the other too.
-  let { items, collapsedState }: { items: WorkItem[]; collapsedState: ReturnType<typeof createCollapsedState> } =
-    $props();
+  let {
+    items,
+    collapsedState,
+    pullRequestCounts,
+  }: {
+    items: WorkItem[];
+    collapsedState: ReturnType<typeof createCollapsedState>;
+    pullRequestCounts: Record<string, PullRequestCounts> | undefined;
+  } = $props();
 
   const groups = $derived(groupByStatus(items));
 </script>
@@ -23,7 +31,7 @@
     </h3>
     {#if isOpen}
       {#each group.items as item (item.id)}
-        <ItemCard {item} />
+        <ItemCard {item} pullRequestCounts={item.source === 'jira' ? pullRequestCounts?.[item.key] : undefined} />
       {/each}
     {/if}
   </div>

@@ -1,3 +1,5 @@
+import type { PullRequestCounts } from './pull-request-counts.ts';
+
 export type ReviewDecision = 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED';
 export type CheckState = 'SUCCESS' | 'FAILURE' | 'PENDING' | 'ERROR' | 'EXPECTED';
 
@@ -46,6 +48,8 @@ export type Sections = Record<SectionKey, WorkItem[]>;
 export interface Snapshot {
   sections: Sections;
   errors: Partial<Record<SourceName, string>>;
+  // Pull requests that mention each Jira issue key; empty when they could not be counted.
+  pullRequestCounts: Record<string, PullRequestCounts>;
   refreshedAt: string;
 }
 

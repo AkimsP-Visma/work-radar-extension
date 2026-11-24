@@ -7,10 +7,12 @@ const NOW = new Date('2026-11-24T10:00:00Z');
 
 const githubItems = (...numbers) => numbers.map((number) => ({ source: 'github', id: `pr-${number}` }));
 const jiraItems = (...keys) =>
-  keys.map((key) => ({ source: 'jira', id: key, status: 'In Progress' }));
+  keys.map((key) => ({ source: 'jira', id: key, key, status: 'In Progress' }));
 
 const workingGithub = {
   fetchPullRequests: async () => ({ reviewRequested: githubItems(1), authored: githubItems(2, 3) }),
+  fetchPullRequestCounts: async (keys) =>
+    Object.fromEntries(keys.map((key) => [key, { open: 1, draft: 0, merged: 0 }])),
 };
 
 const workingJira = {
@@ -137,4 +139,28 @@ test('badge does not count Test NOK issues of the filter section a second time',
   snapshot.sections.jiraFilter = [jiraIssue('A-1', 'Test NOK')];
 
   assert.equal(badgeText(snapshot as never), '');
+});
+
+test('records pull request counts for every Jira issue key once', async () => {
+  const snapshot = await refreshRadar({ settings, githubClient: workingGithub, jiraClient: workingJira, now: NOW });
+
+  assert.deepEqual(Object.keys(snapshot.pullRequestCounts).sort(), ['ABC-1', 'ABC-2', 'ABC-9']);
+});
+
+test('keeps the rest of the snapshot when counting pull requests fails', async () => {
+  const githubClient = { ...workingGithub, fetchPullRequestCounts: failing('search limit') };
+  const originalError = console.error;
+  console.error = () => {};
+  const snapshot = await refreshRadar({ settings, githubClient, jiraClient: workingJira, now: NOW });
+  console.error = originalError;
+
+  assert.deepEqual(snapshot.pullRequestCounts, {});
+  assert.equal(snapshot.sections.jiraAssigned.length, 2);
+  assert.deepEqual(snapshot.errors, {});
+});
+
+test('records no pull request counts when a source is missing', async () => {
+  const snapshot = await refreshRadar({ settings, githubClient: null, jiraClient: workingJira, now: NOW });
+
+  assert.deepEqual(snapshot.pullRequestCounts, {});
 });

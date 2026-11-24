@@ -1,5 +1,6 @@
 import type { GithubClient } from './github-client.ts';
 import type { JiraClient } from './jira-client.ts';
+import type { PullRequestCounts } from './pull-request-counts.ts';
 import { SECTION_DEFINITIONS } from './sections.ts';
 import type { Sections, Settings, Snapshot, SourceName } from './types.ts';
 import { waitingItems } from './waiting.ts';
@@ -40,6 +41,25 @@ const loadSource = async <Client>(
   }
 };
 
+const uniqueJiraKeys = (sections: Partial<Sections>): string[] => {
+  const issues = [...(sections.jiraAssigned ?? []), ...(sections.jiraFilter ?? [])];
+  return [...new Set(issues.flatMap((item) => (item.source === 'jira' ? [item.key] : [])))];
+};
+
+// Counts are a nice-to-have, so a failure is logged and never costs the user the rest of the snapshot.
+const loadPullRequestCounts = async (
+  githubClient: GithubClient | null,
+  jiraSections: Partial<Sections>,
+): Promise<Record<string, PullRequestCounts>> => {
+  if (!githubClient) return {};
+  try {
+    return await githubClient.fetchPullRequestCounts(uniqueJiraKeys(jiraSections));
+  } catch (error) {
+    console.error('Work Radar: counting pull requests per Jira issue failed:', error);
+    return {};
+  }
+};
+
 export interface RefreshInput {
   settings: Pick<Settings, 'jiraFilterJql'>;
   githubClient: GithubClient | null;
@@ -58,9 +78,12 @@ export const refreshRadar = async ({
     loadSource('jira', jiraClient, (client) => loadJiraSections(client, settings.jiraFilterJql)),
   ]);
 
+  const pullRequestCounts = await loadPullRequestCounts(githubClient, jira.sections);
+
   return {
     sections: { ...EMPTY_SECTIONS, ...github.sections, ...jira.sections },
     errors: { ...github.errors, ...jira.errors },
+    pullRequestCounts,
     refreshedAt: now.toISOString(),
   };
 };

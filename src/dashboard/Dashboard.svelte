@@ -53,7 +53,11 @@
               <section>
                 <h2>{title} <span class="muted">({items.length})</span></h2>
                 {#if column === 'jira'}
-                  <JiraStatusGroups {items} {collapsedState} />
+                  <JiraStatusGroups
+                    {items}
+                    {collapsedState}
+                    pullRequestCounts={snapshotState.current.pullRequestCounts}
+                  />
                 {:else}
                   {#each items as item (item.id)}
                     <ItemCard {item} />

@@ -81,3 +81,47 @@ test('reports graphql errors returned with a 200 status', async () => {
 
   await assert.rejects(client.fetchPullRequests(), /Something broke/);
 });
+
+const countsResponse = (nodesByAlias) =>
+  graphqlResponse(Object.fromEntries(Object.entries(nodesByAlias).map(([alias, nodes]) => [alias, { nodes }])));
+
+test('counts the pull requests that mention each Jira key in one call', async () => {
+  const { fetchFn, calls } = recordingFetch(
+    countsResponse({
+      key0: [{ state: 'OPEN', isDraft: false }, { state: 'MERGED', isDraft: false }],
+      key1: [],
+    }),
+  );
+  const client = createGithubClient({ token: 'ghp_secret', fetchFn });
+
+  const counts = await client.fetchPullRequestCounts(['ABC-1', 'ABC-2']);
+
+  assert.deepEqual(counts, {
+    'ABC-1': { open: 1, draft: 0, merged: 1 },
+    'ABC-2': { open: 0, draft: 0, merged: 0 },
+  });
+  assert.equal(calls.length, 1);
+  const { variables } = JSON.parse(calls[0].options.body);
+  assert.equal(variables.key0, '"ABC-1" in:title is:pr');
+  assert.equal(variables.key1, '"ABC-2" in:title is:pr');
+});
+
+test('splits many keys over several calls and sends nothing for no keys', async () => {
+  const { fetchFn, calls } = recordingFetch(countsResponse({}));
+  const client = createGithubClient({ token: 'ghp_secret', fetchFn });
+
+  assert.deepEqual(await client.fetchPullRequestCounts([]), {});
+  assert.equal(calls.length, 0);
+
+  const keys = Array.from({ length: 26 }, (_, index) => `ABC-${index}`);
+  const emptyForEveryKey = () =>
+    countsResponse(Object.fromEntries(keys.map((_, index) => [`key${index}`, []])));
+  const manyCalls = [];
+  const manyFetch = async (url, options) => {
+    manyCalls.push(JSON.parse(options.body));
+    return emptyForEveryKey();
+  };
+  await createGithubClient({ token: 'ghp_secret', fetchFn: manyFetch }).fetchPullRequestCounts(keys);
+
+  assert.equal(manyCalls.length, 2);
+});

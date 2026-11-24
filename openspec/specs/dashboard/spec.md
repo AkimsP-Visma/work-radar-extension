@@ -113,6 +113,17 @@ The status on a Jira card SHALL be a control. Activating it SHALL show the statu
 - **WHEN** Jira refuses the move
 - **THEN** the card shows Jira's message and the issue keeps its status
 
+### Requirement: Show the pull requests linked to a Jira issue
+A Jira card SHALL show a chip for each of "open", "draft" and "merged" that has at least one pull request mentioning the issue key, with its count, and SHALL show no chip for a state with none or for closed pull requests.
+
+#### Scenario: Open and merged
+- **WHEN** an issue has 2 open and 1 merged pull requests
+- **THEN** its card shows "2 open PRs" and "1 merged PR" and no draft chip
+
+#### Scenario: None
+- **WHEN** no pull request mentions the issue
+- **THEN** the card shows no pull request chip
+
 ### Requirement: Color GitHub labels
 A GitHub label chip SHALL use the label's GitHub color for its border and as a light tint of its background, and SHALL keep the theme's text color. A label without a color, and every Jira label, SHALL use a neutral border.
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { formatAge } from '../shared/format-age.ts';
   import JiraStatusMover from './JiraStatusMover.svelte';
+  import { summarizePullRequests, type PullRequestCounts, type PullRequestState } from '../shared/pull-request-counts.ts';
   import type { CheckState, ReviewDecision, WorkItem } from '../shared/types.ts';
 
   const REVIEW_LABELS: Record<ReviewDecision, string> = {
@@ -28,7 +29,11 @@
     EXPECTED: 'warn',
   };
 
-  let { item }: { item: WorkItem } = $props();
+  // Merged uses GitHub's purple; open is the success tone; a draft keeps the neutral chip.
+  const PULL_REQUEST_CHIP_CLASSES: Record<PullRequestState, string> = { open: 'good', draft: '', merged: 'tinted' };
+  const MERGED_COLOR = '#8250df';
+
+  let { item, pullRequestCounts }: { item: WorkItem; pullRequestCounts?: PullRequestCounts } = $props();
 </script>
 
 <article>
@@ -58,6 +63,15 @@
     {:else}
       <JiraStatusMover {item} />
       {#if item.priority}<span class="chip">{item.priority}</span>{/if}
+      {#each summarizePullRequests(pullRequestCounts) as { state, text } (state)}
+        <span
+          class="chip {PULL_REQUEST_CHIP_CLASSES[state]}"
+          style:--tint={state === 'merged' ? MERGED_COLOR : undefined}
+          title="Pull requests that mention {item.key}"
+        >
+          {text}
+        </span>
+      {/each}
     {/if}
     {#each item.labels as label (label.name)}
       <span class="chip tinted" style:--tint={label.color}>{label.name}</span>

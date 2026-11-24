@@ -50,6 +50,25 @@ For every pull request the extension SHALL record its title, link, repository as
 - **WHEN** the author's account no longer exists
 - **THEN** the author is recorded as "ghost"
 
+### Requirement: Count the pull requests that mention a Jira issue
+For each Jira issue key, the extension SHALL count the pull requests whose title contains that key, as open, draft and merged. A draft is an open pull request marked as a draft and is not also counted as open. A pull request closed without merging SHALL NOT be counted.
+
+#### Scenario: Mixed states
+- **WHEN** four pull requests mention "ABC-1": two open, one open draft and one merged
+- **THEN** ABC-1 has 2 open, 1 draft and 1 merged
+
+#### Scenario: Closed without merge
+- **WHEN** a pull request mentioning "ABC-1" was closed without merging
+- **THEN** it is in none of the counts
+
+#### Scenario: Key mentioned only as part of another key
+- **WHEN** a pull request mentions "ABC-12" and the issue is "ABC-1"
+- **THEN** it is not counted for ABC-1
+
+#### Scenario: Counting fails
+- **WHEN** GitHub rejects the counting request
+- **THEN** the rest of the refresh still succeeds and no counts are shown
+
 ### Requirement: Record label colors
 Each label SHALL be recorded with its name and the color GitHub assigns it, as a lowercase `#rrggbb` value, and SHALL be limited to the first 10 labels of a pull request.
 
