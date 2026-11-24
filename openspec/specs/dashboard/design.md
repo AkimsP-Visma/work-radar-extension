@@ -12,6 +12,8 @@ The dashboard is a page of the extension built from small components: a page tha
 - **One table holds the workflow order and the colors.** Position in the table is the order and the color sits next to the name, so the two cannot drift apart when a status is added.
 - **Statuses match ignoring letter case, and unknown ones go last.** Status names are editable in Jira. A renamed or new status still appears, in a neutral color after the known groups, instead of disappearing.
 - **Colors follow the workflow.** Early statuses are cool greys and purples, work in progress is blue, review is cyan and teal, testing is lime and yellow, "Test NOK" is red and "PO ACCEPTANCE" is green. The chips use the same tint treatment as labels, so they stay readable in both themes.
+- **Collapsed statuses are stored as one list of status names, shared by both Jira sections.** The state belongs to the status, not to a section, so one list in the browser's local storage serves both and they cannot disagree. The names are stored lowercased to match statuses ignoring letter case. A collapsed group that has no issues right now stays remembered, so it is still collapsed when issues return.
+- **The dashboard owns the collapsed state and hands it to both sections.** Two independent copies would show a stale group until the next reload.
 - **Ages are computed when rendered.** The snapshot stores timestamps, so an age is never stored and cannot go stale.
 
 ## Constraints and limitations

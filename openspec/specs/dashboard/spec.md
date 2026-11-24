@@ -79,6 +79,25 @@ Each status of the workflow SHALL have its own color, used as the border and a l
 - **WHEN** an issue is in a status outside the workflow
 - **THEN** its chips have a neutral border and no tint
 
+### Requirement: Collapse Jira status groups
+Each Jira status heading SHALL be a control that hides or shows the issues of its group, leaving the heading with its count visible. A collapsed status SHALL stay collapsed in both Jira sections, after a refresh, after the dashboard is reloaded and after the browser is restarted, and every status SHALL start expanded.
+
+#### Scenario: Collapse a group
+- **WHEN** the user activates the "Testing" heading
+- **THEN** the Testing issues are hidden, the heading with its count stays, and activating it again shows them
+
+#### Scenario: Both sections
+- **WHEN** "Testing" is collapsed in "Jira: assigned to me"
+- **THEN** it is also collapsed in "Jira: my filter"
+
+#### Scenario: Reload
+- **WHEN** the dashboard is reloaded after "Testing" was collapsed
+- **THEN** the Testing group is still collapsed
+
+#### Scenario: Different letter case
+- **WHEN** "PO ACCEPTANCE" is collapsed and an issue arrives in "po acceptance"
+- **THEN** that issue is hidden too
+
 ### Requirement: Color GitHub labels
 A GitHub label chip SHALL use the label's GitHub color for its border and as a light tint of its background, and SHALL keep the theme's text color. A label without a color, and every Jira label, SHALL use a neutral border.
 

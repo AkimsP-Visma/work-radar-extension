@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCollapsedState } from '../shared/collapsed-state.svelte.ts';
   import { formatAge } from '../shared/format-age.ts';
   import { requestRefresh } from '../shared/messages.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
@@ -12,6 +13,7 @@
   const COLUMN_TITLES: Record<SourceName, string> = { github: 'GitHub', jira: 'Jira' };
 
   const snapshotState = createSnapshotState();
+  const collapsedState = createCollapsedState();
   let isRefreshing = $state(false);
 
   const refresh = async () => {
@@ -48,7 +50,7 @@
               <section>
                 <h2>{title} <span class="muted">({items.length})</span></h2>
                 {#if column === 'jira'}
-                  <JiraStatusGroups {items} />
+                  <JiraStatusGroups {items} {collapsedState} />
                 {:else}
                   {#each items as item (item.id)}
                     <ItemCard {item} />
