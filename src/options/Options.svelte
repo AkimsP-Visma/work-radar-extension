@@ -19,7 +19,10 @@
 
 <main>
   <h1>Work Radar settings</h1>
-  <p class="muted">Tokens are stored unencrypted in this browser profile. Use read-only tokens.</p>
+  <p class="muted">
+    Tokens are stored unencrypted in this browser profile. The GitHub repo scope also allows writing, so revoke
+    the token when you stop using this extension.
+  </p>
 
   <form onsubmit={save} oninput={() => (isSaved = false)}>
     <label>

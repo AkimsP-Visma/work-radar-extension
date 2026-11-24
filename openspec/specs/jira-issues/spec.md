@@ -1,0 +1,61 @@
+# jira-issues Specification
+
+## Purpose
+Defines which Jira Cloud issues Work Radar fetches for the signed-in user from the Visma Horizon Atlassian site and what it records about each one, so the popup and dashboard can show them.
+
+## Requirements
+
+### Requirement: Fetch my unfinished assigned issues
+The extension SHALL fetch the issues assigned to the signed-in user whose status category is not Done, most recently updated first, at most 100.
+
+#### Scenario: Assigned and in progress
+- **WHEN** an issue is assigned to the user and its status category is To Do or In Progress
+- **THEN** it is part of the "assigned to me" list
+
+#### Scenario: Assigned and done
+- **WHEN** an assigned issue is in a Done status category
+- **THEN** it is not part of the list
+
+### Requirement: Fetch issues matching my filter
+When a filter query is configured, the extension SHALL fetch the issues that query returns, in the order the query defines, at most 100.
+
+#### Scenario: Filter configured
+- **WHEN** the filter is `project = NUMO AND status = "In Review"`
+- **THEN** the matching issues form the "my filter" list
+
+#### Scenario: No filter configured
+- **WHEN** the filter is empty
+- **THEN** no filter query is sent and the "my filter" list is empty
+
+### Requirement: Record details of each issue
+For every issue the extension SHALL record its key, summary, link, status name, status category, priority name, issue type, labels and updated time, where the link is `https://vismahorizon.atlassian.net/browse/<key>`.
+
+#### Scenario: Issue without priority
+- **WHEN** the project has priorities switched off
+- **THEN** the priority is recorded as none
+
+#### Scenario: Labels
+- **WHEN** an issue has the labels `backend` and `support`
+- **THEN** both are recorded by name without a color
+
+### Requirement: Report failures with a readable message
+When Jira cannot be read the extension SHALL report why, and SHALL NOT report partial issue data for that source.
+
+#### Scenario: Redirected
+- **WHEN** Jira answers with a redirect, for example to a sign-in page
+- **THEN** the failure message is "Jira redirected the request: check the base url and that the API token is valid."
+
+#### Scenario: Rejected request
+- **WHEN** Jira answers with a non-success status such as 401
+- **THEN** the failure message is "Jira rejected the request (401)."
+
+#### Scenario: Not JSON
+- **WHEN** Jira answers with a page that is not JSON
+- **THEN** the failure message is "Jira answered with a page that is not JSON: check the base url."
+
+### Requirement: Authenticate with email and API token
+The extension SHALL authenticate to Jira with the configured account email and API token, and SHALL NOT contact Jira unless both are configured.
+
+#### Scenario: Only the email is configured
+- **WHEN** the Jira email is set but the API token is empty
+- **THEN** no request is sent to Jira and no failure is reported
