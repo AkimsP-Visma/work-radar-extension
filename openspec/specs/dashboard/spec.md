@@ -56,12 +56,19 @@ An age SHALL be shown in minutes below one hour, in hours below one day and in d
 - **WHEN** an item was created 30 minutes, 7 hours or 4 days ago
 - **THEN** its age reads `30m`, `7h` or `4d`
 
-### Requirement: Show freshness, failures and refresh
-The header SHALL show how long ago the data was refreshed and a Refresh button that is disabled and reads "Refreshing..." while a refresh runs. Each failed source SHALL be listed as `<source>: <message>`.
+### Requirement: Show a failed source's message in place of its sections
+When a source failed, its column SHALL show the failure message, headed by the source name, instead of its sections, and SHALL NOT show items from an earlier refresh. The other column SHALL be unaffected.
 
-#### Scenario: Failure
+#### Scenario: Jira fails
 - **WHEN** the snapshot records that Jira failed with a message
-- **THEN** the dashboard lists `jira: <message>` above the sections
+- **THEN** the Jira column shows the heading "Jira" and the message, without section headings or "Nothing here.", and the GitHub column shows its sections as usual
+
+#### Scenario: A source recovers
+- **WHEN** a refresh after a failure succeeds
+- **THEN** the column shows its sections again
+
+### Requirement: Show freshness and refresh
+The header SHALL show how long ago the data was refreshed and a Refresh button that is disabled and reads "Refreshing..." while a refresh runs.
 
 #### Scenario: Before the first refresh
 - **WHEN** no snapshot has been stored yet

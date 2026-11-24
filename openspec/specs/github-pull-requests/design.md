@@ -15,6 +15,4 @@ One request to GitHub's GraphQL endpoint carries two aliased searches, one for r
 ## Constraints and limitations
 - Each list holds at most 50 pull requests and each pull request at most 10 labels. There is no pagination, so anything beyond that is silently absent.
 - A source failure discards that source's items for the refresh (see the refresh-and-badge capability).
-
-## Open questions
-- Whether GitHub's review-requested qualifier also returns pull requests that only request a review from a team the user belongs to. It has not been verified, and it decides whether team requests reach the badge.
+- Team review requests are not supported. A pull request that only requests a review from a team may or may not appear, depending on how GitHub's review-requested search treats teams; this has not been verified. Support can be added if teams start to be used for reviews.

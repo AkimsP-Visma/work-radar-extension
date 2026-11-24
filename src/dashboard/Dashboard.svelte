@@ -8,6 +8,7 @@
   import ItemCard from './ItemCard.svelte';
 
   const COLUMNS: SourceName[] = ['github', 'jira'];
+  const COLUMN_TITLES: Record<SourceName, string> = { github: 'GitHub', jira: 'Jira' };
 
   const snapshotState = createSnapshotState();
   let isRefreshing = $state(false);
@@ -31,24 +32,28 @@
   <SetupNotice />
 
   {#if snapshotState.current}
-    {#each Object.entries(snapshotState.current.errors) as [source, message] (source)}
-      <p class="error">{source}: {message}</p>
-    {/each}
-
     <div class="columns">
       {#each COLUMNS as column (column)}
+        {@const failureMessage = snapshotState.current.errors[column]}
         <div class="column">
-          {#each SECTION_DEFINITIONS.filter((section) => section.source === column) as { key, title } (key)}
-            {@const items = snapshotState.current.sections[key]}
+          {#if failureMessage}
             <section>
-              <h2>{title} <span class="muted">({items.length})</span></h2>
-              {#each items as item (item.id)}
-                <ItemCard {item} />
-              {:else}
-                <p class="muted">Nothing here.</p>
-              {/each}
+              <h2>{COLUMN_TITLES[column]}</h2>
+              <p class="error" role="alert">{failureMessage}</p>
             </section>
-          {/each}
+          {:else}
+            {#each SECTION_DEFINITIONS.filter((section) => section.source === column) as { key, title } (key)}
+              {@const items = snapshotState.current.sections[key]}
+              <section>
+                <h2>{title} <span class="muted">({items.length})</span></h2>
+                {#each items as item (item.id)}
+                  <ItemCard {item} />
+                {:else}
+                  <p class="muted">Nothing here.</p>
+                {/each}
+              </section>
+            {/each}
+          {/if}
         </div>
       {/each}
     </div>
