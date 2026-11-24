@@ -2,7 +2,10 @@ import { createClients } from '../shared/clients.ts';
 import { badgeText, refreshRadar } from '../shared/radar.ts';
 import { loadSettings, onSettingsChanged, saveSnapshot } from '../shared/storage.ts';
 import { REFRESH_MESSAGE } from '../shared/messages.ts';
+import { badgeTitle } from '../shared/waiting.ts';
+import { announceNewItems } from './notifications.ts';
 
+const DASHBOARD_PATH = 'src/dashboard/dashboard.html';
 const POLL_ALARM_NAME = 'poll';
 const POLL_INTERVAL_MINUTES = 2;
 const BADGE_COLOR = '#dc2626';
@@ -21,7 +24,20 @@ const refresh = async (): Promise<void> => {
   const text = badgeText(snapshot);
   await chrome.action.setBadgeText({ text });
   await chrome.action.setBadgeBackgroundColor({ color: text === '!' ? BADGE_FAILURE_COLOR : BADGE_COLOR });
+  await chrome.action.setTitle({ title: badgeTitle(snapshot) });
+
+  // Last, so a notification problem never costs the user the badge or the refresh result.
+  await announceNewItems(snapshot).catch((error) => console.error('Work Radar: notifying failed:', error));
 };
+
+const openNotificationTarget = (notificationId: string): void => {
+  const isItemUrl = notificationId.startsWith('https://');
+  const url = isItemUrl ? notificationId : chrome.runtime.getURL(DASHBOARD_PATH);
+  void chrome.tabs.create({ url });
+  void chrome.notifications.clear(notificationId);
+};
+
+chrome.notifications.onClicked.addListener(openNotificationTarget);
 
 const startPolling = (): void => {
   chrome.alarms.create(POLL_ALARM_NAME, { periodInMinutes: POLL_INTERVAL_MINUTES });

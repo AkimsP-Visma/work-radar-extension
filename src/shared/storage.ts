@@ -22,6 +22,24 @@ export const loadSnapshot = async (): Promise<Snapshot | null> => {
   return (stored[SNAPSHOT_KEY] as Snapshot | undefined) ?? null;
 };
 
+const KNOWN_IDS_KEY = 'knownWaitingIds';
+const COLLAPSED_KEY = 'collapsedStatuses';
+
+export const loadKnownIds = async (): Promise<string[] | null> => {
+  const stored = await chrome.storage.local.get(KNOWN_IDS_KEY);
+  return (stored[KNOWN_IDS_KEY] as string[] | undefined) ?? null;
+};
+
+export const saveKnownIds = (ids: string[]): Promise<void> => chrome.storage.local.set({ [KNOWN_IDS_KEY]: ids });
+
+export const loadCollapsedStatuses = async (): Promise<string[]> => {
+  const stored = await chrome.storage.local.get(COLLAPSED_KEY);
+  return (stored[COLLAPSED_KEY] as string[] | undefined) ?? [];
+};
+
+export const saveCollapsedStatuses = (statuses: string[]): Promise<void> =>
+  chrome.storage.local.set({ [COLLAPSED_KEY]: statuses });
+
 export const onSnapshotChanged = (listener: (snapshot: Snapshot) => void): void => {
   chrome.storage.onChanged.addListener((changes, area) => {
     const newSnapshot = changes[SNAPSHOT_KEY]?.newValue as Snapshot | undefined;
