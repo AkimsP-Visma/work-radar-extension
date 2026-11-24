@@ -2,6 +2,7 @@ import type { GithubClient } from './github-client.ts';
 import type { JiraClient } from './jira-client.ts';
 import { SECTION_DEFINITIONS } from './sections.ts';
 import type { Sections, Settings, Snapshot, SourceName } from './types.ts';
+import { waitingItems } from './waiting.ts';
 
 const JIRA_ASSIGNED_JQL = 'assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC';
 
@@ -64,13 +65,13 @@ export const refreshRadar = async ({
   };
 };
 
-// Only what waits on me counts: pull requests where my review is requested.
-export const countBadge = (snapshot: Snapshot): number => snapshot.sections.reviewRequested.length;
+export const countBadge = (snapshot: Snapshot): number => waitingItems(snapshot).length;
 
 const FAILURE_BADGE_TEXT = '!';
 
+// Both sources feed the badge, so a failure of either makes the count untrustworthy.
 export const badgeText = (snapshot: Snapshot): string => {
+  if (snapshot.errors.github || snapshot.errors.jira) return FAILURE_BADGE_TEXT;
   const count = countBadge(snapshot);
-  if (count > 0) return String(count);
-  return snapshot.errors.github ? FAILURE_BADGE_TEXT : '';
+  return count > 0 ? String(count) : '';
 };

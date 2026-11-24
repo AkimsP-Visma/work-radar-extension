@@ -45,31 +45,50 @@ The extension SHALL refresh when it is installed, when the browser starts, every
 - **WHEN** the user presses Refresh in the popup or dashboard
 - **THEN** a refresh runs and the view updates when it completes
 
-### Requirement: Badge counts items awaiting my review
-The toolbar badge SHALL show the number of pull requests awaiting my review on a red background, and SHALL NOT count any other section.
+### Requirement: Badge counts what waits on me
+The toolbar badge SHALL show, on a red background, the number of pull requests awaiting my review plus the number of Jira issues assigned to me that are in a status that needs my action, which is "Test NOK", and SHALL NOT count any other section or status. Statuses SHALL be matched ignoring letter case.
 
-#### Scenario: Review requested
-- **WHEN** three pull requests await the user's review
-- **THEN** the badge shows 3 on red
+#### Scenario: Reviews and failed tests
+- **WHEN** one pull request awaits the user's review and one assigned issue is in "Test NOK"
+- **THEN** the badge shows 2 on red
 
-#### Scenario: Other sections are full
-- **WHEN** no review is requested but the user has open pull requests and assigned Jira issues
+#### Scenario: Other work does not count
+- **WHEN** no review is requested and no assigned issue is in "Test NOK", but the user has open pull requests and assigned issues in other statuses
 - **THEN** the badge text is empty
 
-### Requirement: Badge signals a GitHub failure
-When nothing awaits my review and GitHub failed, the badge SHALL show "!" on an amber background. A Jira failure SHALL NOT change the badge.
+#### Scenario: Filter results do not count twice
+- **WHEN** an issue in "Test NOK" appears only in the "Jira filter" section
+- **THEN** it is not counted
 
-#### Scenario: GitHub failure with nothing waiting
-- **WHEN** GitHub fails and the review section is empty
+### Requirement: Badge signals a failure
+When GitHub or Jira failed, the badge SHALL show "!" on an amber background instead of a count.
+
+#### Scenario: GitHub fails
+- **WHEN** GitHub fails on a refresh
 - **THEN** the badge shows "!" on amber
 
-#### Scenario: Jira failure
-- **WHEN** Jira fails and the review section is empty
-- **THEN** the badge text is empty
+#### Scenario: Jira fails while reviews are waiting
+- **WHEN** Jira fails on a refresh in which two reviews are awaited
+- **THEN** the badge shows "!" on amber, not 2, because the count would leave out issues in "Test NOK"
 
-#### Scenario: GitHub failure after a successful refresh
-- **WHEN** GitHub fails on a refresh that follows one in which reviews were awaited
-- **THEN** the badge shows "!" on amber, because the failed source's sections are empty
+#### Scenario: Recovery
+- **WHEN** the next refresh succeeds
+- **THEN** the badge shows the count again, or nothing when the count is zero
+
+### Requirement: Badge tooltip explains the badge
+Hovering the toolbar icon SHALL show a tooltip headed "Work Radar". When nothing failed it SHALL list each reason with its count, "Review requested" for pull requests awaiting my review and the status name for each actionable status, or "Nothing waits on you" when there are none. When GitHub or Jira failed it SHALL instead list "GitHub failed: " or "Jira failed: " followed by the failure message, for each failed source.
+
+#### Scenario: Reviews and failed tests
+- **WHEN** two pull requests await the user's review and one assigned issue is in "Test NOK"
+- **THEN** the tooltip reads "Work Radar", then "Review requested: 2", then "Test NOK: 1", each on its own line
+
+#### Scenario: Nothing waits
+- **WHEN** nothing waits on the user and nothing failed
+- **THEN** the tooltip reads "Work Radar" and "Nothing waits on you"
+
+#### Scenario: Token expired
+- **WHEN** GitHub rejects the token
+- **THEN** the tooltip lists "GitHub failed: " followed by the message, and no counts
 
 ### Requirement: Log failures
 Each failed refresh of a source SHALL be written to the extension's background console with the source name and message.

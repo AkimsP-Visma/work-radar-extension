@@ -5,14 +5,21 @@ export interface StatusGroup {
   items: JiraItem[];
 }
 
+export interface StatusDefinition {
+  name: string;
+  color: string;
+  // True when an issue of mine in this status waits on me, so it counts toward the badge.
+  isActionable?: boolean;
+}
+
 // The list order is the workflow order; colors run from cool (early) to warm and green (late).
-export const STATUS_DEFINITIONS: { name: string; color: string }[] = [
+export const STATUS_DEFINITIONS: StatusDefinition[] = [
   { name: 'Open', color: '#64748b' },
   { name: 'To Do', color: '#78716c' },
   { name: 'Ready for grooming', color: '#a855f7' },
   { name: 'Ready for dev', color: '#6366f1' },
   { name: 'In design', color: '#ec4899' },
-  { name: 'Test NOK', color: '#ef4444' },
+  { name: 'Test NOK', color: '#ef4444', isActionable: true },
   { name: 'In Progress', color: '#3b82f6' },
   { name: 'Awaiting Support', color: '#f59e0b' },
   { name: 'Code Review', color: '#06b6d4' },
@@ -23,14 +30,21 @@ export const STATUS_DEFINITIONS: { name: string; color: string }[] = [
 ];
 
 // Status names are editable in Jira, so matching ignores letter case.
-const normalize = (status: string): string => status.toLowerCase();
+export const normalizeStatus = (status: string): string => status.toLowerCase();
+const normalize = normalizeStatus;
 
 const workflowIndexByStatus = new Map(
   STATUS_DEFINITIONS.map((definition, index) => [normalize(definition.name), index]),
 );
 
-export const statusColor = (status: string): string | null =>
-  STATUS_DEFINITIONS[workflowIndexByStatus.get(normalize(status)) ?? -1]?.color ?? null;
+const findDefinition = (status: string): StatusDefinition | undefined =>
+  STATUS_DEFINITIONS[workflowIndexByStatus.get(normalize(status)) ?? -1];
+
+export const statusColor = (status: string): string | null => findDefinition(status)?.color ?? null;
+
+export const canonicalStatusName = (status: string): string => findDefinition(status)?.name ?? status;
+
+export const isActionableStatus = (status: string): boolean => findDefinition(status)?.isActionable === true;
 
 const isJiraItem = (item: WorkItem): item is JiraItem => item.source === 'jira';
 

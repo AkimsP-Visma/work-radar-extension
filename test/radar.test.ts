@@ -6,7 +6,8 @@ const settings = { jiraFilterJql: 'project = ABC' };
 const NOW = new Date('2026-11-24T10:00:00Z');
 
 const githubItems = (...numbers) => numbers.map((number) => ({ source: 'github', id: `pr-${number}` }));
-const jiraItems = (...keys) => keys.map((key) => ({ source: 'jira', id: key }));
+const jiraItems = (...keys) =>
+  keys.map((key) => ({ source: 'jira', id: key, status: 'In Progress' }));
 
 const workingGithub = {
   fetchPullRequests: async () => ({ reviewRequested: githubItems(1), authored: githubItems(2, 3) }),
@@ -70,7 +71,7 @@ test('skips the Jira filter section when no filter is configured', async () => {
   assert.equal(searchedQueries.length, 1);
 });
 
-test('badge counts only pull requests awaiting my review', async () => {
+test('badge counts reviews, not other assigned or authored work', async () => {
   const snapshot = await refreshRadar({ settings, githubClient: workingGithub, jiraClient: workingJira, now: NOW });
 
   assert.equal(countBadge(snapshot), 1);
@@ -99,18 +100,41 @@ test('badge text warns when GitHub failed and nothing is shown', () => {
   assert.equal(badgeText(snapshotWith(0, { github: 'down' }) as never), '!');
 });
 
-test('badge text ignores a Jira failure because Jira does not feed the badge', () => {
-  assert.equal(badgeText(snapshotWith(0, { jira: 'down' }) as never), '');
+test('badge text warns when Jira failed, because Jira feeds the badge', () => {
+  assert.equal(badgeText(snapshotWith(0, { jira: 'down' }) as never), '!');
 });
 
-test('badge text keeps the count when GitHub failed but items exist', () => {
-  assert.equal(badgeText(snapshotWith(2, { github: 'down' }) as never), '2');
+test('badge text warns instead of a count it can no longer trust', () => {
+  assert.equal(badgeText(snapshotWith(2, { jira: 'down' }) as never), '!');
 });
 
 test('badge text ignores items outside the review section', () => {
   const snapshot = snapshotWith(0);
   snapshot.sections.authored = [{ id: 'pr-9' }];
-  snapshot.sections.jiraAssigned = [{ id: 'ABC-1' }];
+  snapshot.sections.jiraAssigned = [{ source: 'jira', id: 'ABC-1', status: 'In Progress' }];
+
+  assert.equal(badgeText(snapshot as never), '');
+});
+
+const jiraIssue = (key: string, status: string) => ({ source: 'jira', id: key, status });
+
+test('badge adds assigned Jira issues in Test NOK to the reviews', () => {
+  const snapshot = snapshotWith(1);
+  snapshot.sections.jiraAssigned = [jiraIssue('A-1', 'Test NOK'), jiraIssue('A-2', 'In Progress')];
+
+  assert.equal(badgeText(snapshot as never), '2');
+});
+
+test('badge matches Test NOK ignoring letter case', () => {
+  const snapshot = snapshotWith(0);
+  snapshot.sections.jiraAssigned = [jiraIssue('A-1', 'test nok')];
+
+  assert.equal(badgeText(snapshot as never), '1');
+});
+
+test('badge does not count Test NOK issues of the filter section a second time', () => {
+  const snapshot = snapshotWith(0);
+  snapshot.sections.jiraFilter = [jiraIssue('A-1', 'Test NOK')];
 
   assert.equal(badgeText(snapshot as never), '');
 });

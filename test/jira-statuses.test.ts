@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupByStatus, statusColor, STATUS_DEFINITIONS } from '../src/shared/jira-statuses.ts';
+import { groupByStatus, isActionableStatus, statusColor, STATUS_DEFINITIONS } from '../src/shared/jira-statuses.ts';
 import type { GithubItem, JiraItem } from '../src/shared/types.ts';
 
 const issue = (key: string, status: string): JiraItem => ({
@@ -101,6 +101,16 @@ test('gives every workflow status its own hex color', () => {
 test('looks a status color up regardless of letter case', () => {
   assert.equal(statusColor('test nok'), statusColor('Test NOK'));
   assert.notEqual(statusColor('Test NOK'), null);
+});
+
+test('marks Test NOK as a status that needs my action, regardless of letter case', () => {
+  assert.equal(isActionableStatus('Test NOK'), true);
+  assert.equal(isActionableStatus('test nok'), true);
+});
+
+test('does not mark other statuses as needing my action', () => {
+  assert.equal(isActionableStatus('In Progress'), false);
+  assert.equal(isActionableStatus('Blocked'), false);
 });
 
 test('has no color for a status outside the workflow', () => {
