@@ -47,3 +47,14 @@ The popup and dashboard SHALL show a faint animated radar behind their content. 
 #### Scenario: Animations disabled in the system
 - **WHEN** the system has animations turned off
 - **THEN** the radar still moves
+
+### Requirement: Keep the radar sweep tied to the clock
+The sweep's angle SHALL depend only on the current time and its period: it points at the same angle for the same moment, so the popup and the dashboard show it in the same position, and closing and reopening a page does not restart it from the top.
+
+#### Scenario: Popup and dashboard open together
+- **WHEN** the popup and the dashboard are both open and nothing waits on the user
+- **THEN** both sweeps point at the same angle
+
+#### Scenario: Popup reopened
+- **WHEN** the popup is closed and reopened some seconds later
+- **THEN** the sweep has advanced by the elapsed time instead of starting again at the top

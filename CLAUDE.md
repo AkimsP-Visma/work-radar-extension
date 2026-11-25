@@ -12,3 +12,12 @@ and start a new session, then wait, unless they tell you to proceed without it. 
 `openspec` CLI doesn't prove the plugin is installed: a schema left by an earlier install keeps it
 working after the plugin is removed.
 <!-- visma-openspec:end -->
+
+## Working rules
+
+- **Always bump the version** with every change. Chrome shows the version on its extension card, so
+  it is how the user checks that the right build is loaded. Run
+  `npm version <next> --no-git-tag-version` (updates `package.json` and `package-lock.json`), set
+  the same version in `public/manifest.json`, then rebuild with `npm run build`.
+- **Don't create worktrees.** Work directly in the main checkout. The extension is loaded unpacked
+  from the main checkout's `dist` folder, so a change made in a worktree never reaches Chrome.

@@ -1,15 +1,25 @@
 <script lang="ts">
+  import { sweepDelaySeconds, sweepPeriodSeconds } from './sweep-phase.ts';
+
   interface Props {
     isAlert: boolean;
     isCentered?: boolean;
   }
 
   const { isAlert, isCentered = false }: Props = $props();
+
+  const sweepStyle = (isAlertNow: boolean): string => {
+    const periodSeconds = sweepPeriodSeconds(isAlertNow);
+    return `--sweep-duration: ${periodSeconds}s; --sweep-delay: ${sweepDelaySeconds(Date.now(), periodSeconds)}s`;
+  };
 </script>
 
 <div class="backdrop" class:alert={isAlert} class:centered={isCentered} aria-hidden="true">
   <div class="dish">
-    <div class="sweep"></div>
+    <!-- Recreated when the period changes so the animation restarts and the delay is the whole phase. -->
+    {#key isAlert}
+      <div class="sweep" style={sweepStyle(isAlert)}></div>
+    {/key}
     {#if isAlert}
       <span class="blip" style="--x: 68%; --y: 30%; --delay: 0s"></span>
       <span class="blip" style="--x: 30%; --y: 62%; --delay: 1.4s"></span>
@@ -21,7 +31,6 @@
 <style>
   .backdrop {
     --radar: #14b8a6;
-    --sweep-duration: 120s;
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -31,7 +40,6 @@
   }
   .backdrop.alert {
     --radar: #f97316;
-    --sweep-duration: 60s;
     opacity: 0.22;
   }
   .backdrop.centered .dish {
@@ -58,7 +66,7 @@
     inset: 0;
     border-radius: 50%;
     background: conic-gradient(from 0deg, transparent 0 78%, color-mix(in srgb, var(--radar) 85%, transparent) 100%);
-    animation: spin var(--sweep-duration) linear infinite;
+    animation: spin var(--sweep-duration) linear var(--sweep-delay) infinite;
   }
   .blip {
     position: absolute;
