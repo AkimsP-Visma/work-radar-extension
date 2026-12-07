@@ -1,33 +1,62 @@
 <script lang="ts">
   import { githubTokenUrl, JIRA_TOKEN_URL } from '../shared/setup.ts';
+  import { clearToken, loadTokenPresence, setToken, TOKEN_NAMES } from '../shared/secure-store.ts';
   import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../shared/storage.ts';
-  import type { Settings } from '../shared/types.ts';
+  import type { Settings, TokenName, TokenPresence } from '../shared/types.ts';
 
   let settings = $state<Settings>({ ...DEFAULT_SETTINGS });
+  let newTokens = $state<Record<TokenName, string>>({ github: '', jira: '' });
+  let isTokenSaved = $state<TokenPresence>({ github: false, jira: false });
   let isSaved = $state(false);
+
+  const reloadTokenPresence = async () => {
+    isTokenSaved = await loadTokenPresence();
+  };
 
   void loadSettings().then((loaded) => {
     settings = loaded;
   });
+  void reloadTokenPresence();
 
   const save = async (event: SubmitEvent) => {
     event.preventDefault();
     await saveSettings($state.snapshot(settings));
+    for (const name of TOKEN_NAMES) {
+      if (newTokens[name].trim() !== '') await setToken(name, newTokens[name]);
+      newTokens[name] = '';
+    }
+    await reloadTokenPresence();
     isSaved = true;
   };
+
+  const remove = async (name: TokenName) => {
+    await clearToken(name);
+    await reloadTokenPresence();
+  };
 </script>
+
+{#snippet tokenStatus(name: TokenName)}
+  {#if isTokenSaved[name]}
+    <span class="saved-token">
+      A token is saved. Type a new one to replace it.
+      <button type="button" onclick={() => remove(name)}>Remove</button>
+    </span>
+  {/if}
+{/snippet}
 
 <main>
   <h1>Work Radar settings</h1>
   <p class="muted">
-    Tokens are stored unencrypted in this browser profile. The GitHub repo scope also allows writing, so revoke
-    the token when you stop using this extension.
+    Tokens are encrypted in this browser profile, with a key kept in the same profile. That stops tools that scan
+    for token patterns, not someone who can read the whole profile. The GitHub repo scope also allows writing, so
+    revoke the token when you stop using this extension.
   </p>
 
   <form onsubmit={save} oninput={() => (isSaved = false)}>
     <label>
       GitHub token
-      <input type="password" bind:value={settings.githubToken} autocomplete="off" />
+      <input type="password" bind:value={newTokens.github} autocomplete="off" />
+      {@render tokenStatus('github')}
       <small class="muted">
         Classic token with the repo scope.
         <a href={githubTokenUrl()} target="_blank" rel="noopener noreferrer">Create one</a>
@@ -42,7 +71,8 @@
 
     <label>
       Jira API token
-      <input type="password" bind:value={settings.jiraToken} autocomplete="off" />
+      <input type="password" bind:value={newTokens.jira} autocomplete="off" />
+      {@render tokenStatus('jira')}
       <small class="muted">
         <a href={JIRA_TOKEN_URL} target="_blank" rel="noopener noreferrer">Create an API token</a>
         with your Atlassian account.
@@ -88,6 +118,12 @@
     border-radius: 6px;
     background: var(--surface);
     color: var(--text);
+  }
+  .saved-token {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
   }
   .actions {
     display: flex;

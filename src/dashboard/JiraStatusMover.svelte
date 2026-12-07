@@ -1,9 +1,7 @@
 <script lang="ts">
-  import { createClients } from '../shared/clients.ts';
   import { statusColor } from '../shared/jira-statuses.ts';
   import type { JiraTransition } from '../shared/jira-client.ts';
-  import { requestRefresh } from '../shared/messages.ts';
-  import { loadSettings } from '../shared/storage.ts';
+  import { requestJiraMove, requestJiraTransitions, requestRefresh } from '../shared/messages.ts';
   import type { JiraItem } from '../shared/types.ts';
 
   let { item }: { item: JiraItem } = $props();
@@ -12,12 +10,6 @@
   let isBusy = $state(false);
   let transitions = $state<JiraTransition[]>([]);
   let failureMessage = $state('');
-
-  const requireJiraClient = async () => {
-    const { jiraClient } = createClients(await loadSettings());
-    if (!jiraClient) throw new Error('Jira credentials are not set.');
-    return jiraClient;
-  };
 
   const run = async (action: () => Promise<void>) => {
     isBusy = true;
@@ -35,13 +27,13 @@
     isOpen = !isOpen;
     if (!isOpen) return;
     await run(async () => {
-      transitions = await (await requireJiraClient()).getTransitions(item.key);
+      transitions = await requestJiraTransitions(item.key);
     });
   };
 
   const move = (transition: JiraTransition) =>
     run(async () => {
-      await (await requireJiraClient()).transitionIssue(item.key, transition.id);
+      await requestJiraMove(item.key, transition.id);
       isOpen = false;
       await requestRefresh();
     });

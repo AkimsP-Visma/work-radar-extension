@@ -19,6 +19,21 @@ The extension SHALL keep credentials, the filter query and fetched items only in
 - **WHEN** a Jira summary contains a customer's name
 - **THEN** it is displayed to the user and stored locally, and sent nowhere
 
+### Requirement: Keep tokens encrypted and out of the pages
+The extension SHALL store the GitHub token and the Jira API token only in encrypted form, under stored names that do not say "token", SHALL NOT show or hand a saved token to the popup, dashboard or settings page, and SHALL make every request that carries a token from its background worker.
+
+#### Scenario: Stored data scanned for tokens
+- **WHEN** a program searches the extension's stored data for `ghp_`, `github_pat_` or an Atlassian token prefix
+- **THEN** it finds nothing, and no stored name contains the word "token"
+
+#### Scenario: Status change from the dashboard
+- **WHEN** the user moves a Jira issue to another status in the dashboard
+- **THEN** the dashboard asks the background worker, which makes the Jira request, and the dashboard never receives the token
+
+#### Scenario: Update from plain-text storage
+- **WHEN** the extension is updated from a version that stored the tokens in plain text
+- **THEN** the plain-text tokens are deleted and the user enters them again
+
 ### Requirement: Show external text as text
 Titles, summaries, labels, repository names, author names and failure messages SHALL be displayed as plain text and SHALL NOT be interpreted as markup.
 

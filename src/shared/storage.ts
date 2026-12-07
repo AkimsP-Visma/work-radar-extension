@@ -1,13 +1,17 @@
+import { isTokenStorageKey } from './secure-store.ts';
 import type { Settings, Snapshot } from './types.ts';
 
 const SNAPSHOT_KEY = 'snapshot';
 
 export const DEFAULT_SETTINGS: Settings = {
-  githubToken: '',
   jiraEmail: '',
-  jiraToken: '',
   jiraFilterJql: '',
 };
+
+// Where earlier versions kept the tokens in plain text.
+const PLAINTEXT_TOKEN_KEYS = ['githubToken', 'jiraToken'];
+
+export const removePlaintextTokens = (): Promise<void> => chrome.storage.local.remove(PLAINTEXT_TOKEN_KEYS);
 
 export const loadSettings = (): Promise<Settings> =>
   chrome.storage.local.get(DEFAULT_SETTINGS) as Promise<Settings>;
@@ -50,7 +54,9 @@ export const onSnapshotChanged = (listener: (snapshot: Snapshot) => void): void 
 
 export const onSettingsChanged = (listener: () => void): void => {
   chrome.storage.onChanged.addListener((changes, area) => {
-    const hasSettingsChange = Object.keys(DEFAULT_SETTINGS).some((key) => key in changes);
+    const hasSettingsChange = Object.keys(changes).some(
+      (key) => Object.hasOwn(DEFAULT_SETTINGS, key) || isTokenStorageKey(key),
+    );
     if (area === 'local' && hasSettingsChange) listener();
   });
 };

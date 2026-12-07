@@ -1,8 +1,10 @@
 import { createClients } from '../shared/clients.ts';
 import { badgeText, refreshRadar } from '../shared/radar.ts';
-import { loadSettings, onSettingsChanged, saveSnapshot } from '../shared/storage.ts';
-import { REFRESH_MESSAGE } from '../shared/messages.ts';
+import { loadTokens } from '../shared/secure-store.ts';
+import { loadSettings, onSettingsChanged, removePlaintextTokens, saveSnapshot } from '../shared/storage.ts';
+import { isJiraRequest, REFRESH_MESSAGE } from '../shared/messages.ts';
 import { badgeTitle } from '../shared/waiting.ts';
+import { answerJiraRequest } from './jira-requests.ts';
 import { announceNewItems } from './notifications.ts';
 
 const DASHBOARD_PATH = 'src/dashboard/dashboard.html';
@@ -11,9 +13,14 @@ const POLL_INTERVAL_MINUTES = 2;
 const BADGE_COLOR = '#dc2626';
 const BADGE_FAILURE_COLOR = '#d97706';
 
-const refresh = async (): Promise<void> => {
+// Tokens are opened here, right before a call, and never kept: only this worker holds them in the clear.
+const loadClients = async () => {
   const settings = await loadSettings();
-  const { githubClient, jiraClient } = createClients(settings);
+  return { settings, ...createClients(settings, await loadTokens()) };
+};
+
+const refresh = async (): Promise<void> => {
+  const { settings, githubClient, jiraClient } = await loadClients();
   const snapshot = await refreshRadar({ settings, githubClient, jiraClient });
 
   for (const [source, message] of Object.entries(snapshot.errors)) {
@@ -44,6 +51,13 @@ const startPolling = (): void => {
   void refresh();
 };
 
+chrome.storage.local
+  .setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
+  .catch((error) => console.error('Work Radar: restricting storage access failed:', error));
+
+chrome.runtime.onInstalled.addListener(() => {
+  removePlaintextTokens().catch((error) => console.error('Work Radar: removing old plain-text tokens failed:', error));
+});
 chrome.runtime.onInstalled.addListener(startPolling);
 chrome.runtime.onStartup.addListener(startPolling);
 
@@ -52,9 +66,15 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message !== REFRESH_MESSAGE) return false;
-  refresh().then(() => sendResponse({ isRefreshed: true }));
-  return true;
+  if (message === REFRESH_MESSAGE) {
+    refresh().then(() => sendResponse({ isRefreshed: true }));
+    return true;
+  }
+  if (isJiraRequest(message)) {
+    answerJiraRequest(message, async () => (await loadClients()).jiraClient).then(sendResponse);
+    return true;
+  }
+  return false;
 });
 
 onSettingsChanged(() => void refresh());

@@ -1,5 +1,5 @@
 import { hasGithubCredentials, hasJiraCredentials } from './clients.ts';
-import type { Settings, SourceName } from './types.ts';
+import type { Settings, SourceName, TokenPresence } from './types.ts';
 
 const GITHUB_TOKEN_PAGE = 'https://github.com/settings/tokens/new';
 const GITHUB_TOKEN_SCOPE = 'repo';
@@ -19,16 +19,19 @@ export const githubTokenUrl = (): string => {
   return url.toString();
 };
 
-export const findMissingSetups = (settings: Settings): MissingSetup[] => {
+export const findMissingSetups = (
+  settings: Pick<Settings, 'jiraEmail'>,
+  presence: TokenPresence,
+): MissingSetup[] => {
   const missing: MissingSetup[] = [];
-  if (!hasGithubCredentials(settings)) {
+  if (!hasGithubCredentials(presence)) {
     missing.push({
       source: 'github',
       message: 'GitHub token is not set up, so pull requests are not shown.',
       tokenUrl: githubTokenUrl(),
     });
   }
-  if (!hasJiraCredentials(settings)) {
+  if (!hasJiraCredentials(settings, presence)) {
     missing.push({
       source: 'jira',
       message: 'Jira email and API token are not set up, so Jira issues are not shown.',

@@ -6,7 +6,7 @@ Defines the settings page and the guidance shown when credentials are missing, s
 ## Requirements
 
 ### Requirement: Warn when a source is not set up
-The popup and the dashboard SHALL show a notice for every source whose credentials are missing: "GitHub token is not set up, so pull requests are not shown." when the GitHub token is empty, and "Jira email and API token are not set up, so Jira issues are not shown." when the Jira email or the Jira API token is empty. A value that is only whitespace SHALL count as empty.
+The popup and the dashboard SHALL show a notice for every source whose credentials are missing: "GitHub token is not set up, so pull requests are not shown." when no GitHub token is saved, and "Jira email and API token are not set up, so Jira issues are not shown." when the Jira email is empty or no Jira API token is saved. A value that is only whitespace SHALL count as empty.
 
 #### Scenario: Nothing configured
 - **WHEN** no credentials are saved
@@ -36,7 +36,7 @@ The notices SHALL contain a "Create a token" link per missing source that opens 
 - **THEN** it opens `https://id.atlassian.com/manage-profile/security/api-tokens`
 
 ### Requirement: Collect the credentials in the settings page
-The settings page SHALL offer fields for the GitHub token, the Jira account email, the Jira API token and an optional Jira filter query, mask both tokens, load the saved values, and save them with a Save button that then shows "Saved" until the next edit.
+The settings page SHALL offer fields for the GitHub token, the Jira account email, the Jira API token and an optional Jira filter query, mask both tokens, load the saved email and filter query, and save them with a Save button that then shows "Saved" until the next edit. It SHALL show for each token whether one is saved, SHALL NOT show a saved token's value, and SHALL offer a Remove button next to a saved token.
 
 #### Scenario: Save
 - **WHEN** the user edits a field and presses Save
@@ -46,9 +46,25 @@ The settings page SHALL offer fields for the GitHub token, the Jira account emai
 - **WHEN** the user changes a field after saving
 - **THEN** "Saved" disappears
 
+#### Scenario: Reopen with a saved token
+- **WHEN** a GitHub token is saved and the user opens the settings page
+- **THEN** the GitHub token field is empty and the page says that a token is saved
+
+#### Scenario: Save with an empty token field
+- **WHEN** a token is saved and the user presses Save without typing in its field
+- **THEN** the saved token is kept
+
+#### Scenario: Replace a token
+- **WHEN** the user types a new token over a saved one and presses Save
+- **THEN** the new token is used from then on
+
+#### Scenario: Remove a token
+- **WHEN** the user presses Remove next to a saved token
+- **THEN** the token is deleted and the notice for that source appears
+
 ### Requirement: Explain the token requirements
-The settings page SHALL say that the GitHub token is a classic token with the repo scope that may need to be authorized for an organization that uses single sign-on, SHALL link to both token pages, and SHALL state that tokens are stored unencrypted in the browser profile.
+The settings page SHALL say that the GitHub token is a classic token with the repo scope that may need to be authorized for an organization that uses single sign-on, SHALL link to both token pages, and SHALL state that tokens are encrypted with a key kept in the same browser profile, which stops tools that scan for token patterns but not someone who can read the whole profile.
 
 #### Scenario: Warning visible
 - **WHEN** the settings page is open
-- **THEN** the sentence "Tokens are stored unencrypted in this browser profile." is visible, together with the advice to revoke the GitHub token when the extension is no longer used, because the repo scope also allows writing
+- **THEN** the sentence "Tokens are encrypted in this browser profile, with a key kept in the same profile." is visible, together with the advice to revoke the GitHub token when the extension is no longer used, because the repo scope also allows writing

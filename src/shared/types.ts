@@ -54,8 +54,10 @@ export interface Snapshot {
 }
 
 export interface Settings {
-  githubToken: string;
   jiraEmail: string;
-  jiraToken: string;
   jiraFilterJql: string;
 }
+
+export type TokenName = 'github' | 'jira';
+export type Tokens = Record<TokenName, string>;
+export type TokenPresence = Record<TokenName, boolean>;
