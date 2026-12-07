@@ -195,6 +195,10 @@ The "GitHub Actions" heading SHALL have a "+" button that reveals a field for a 
 - **WHEN** the user presses the button to stop watching a workflow
 - **THEN** its row disappears at once
 
+#### Scenario: Button position while loading
+- **WHEN** a row is shown before its status has arrived, or its workflow has no run
+- **THEN** the button to stop watching it is at the right edge of the row, where it stays once the status arrives
+
 ### Requirement: Show freshness and refresh
 The header SHALL show how long ago the data was refreshed and a Refresh button that is disabled and reads "Refreshing..." while a refresh runs.
 

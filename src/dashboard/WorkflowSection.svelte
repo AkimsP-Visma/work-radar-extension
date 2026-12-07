@@ -97,15 +97,17 @@
         {#if status.eventAt}
           <span class="muted">{EVENT_VERBS[status.state]} {formatAge(status.eventAt)} ago</span>
         {/if}
-        {#if status.runUrl}
+      {/if}
+      <span class="actions">
+        {#if status && 'runUrl' in status && status.runUrl}
           <a class="run-link" href={status.runUrl} target="_blank" rel="noopener noreferrer" title="Open the latest run">
             Latest run ↗
           </a>
         {/if}
-      {/if}
-      <button class="remove" aria-label="Stop watching {ref.file} in {ref.repo}" onclick={() => workflowList.remove(ref)}>
-        ×
-      </button>
+        <button class="remove" aria-label="Stop watching {ref.file} in {ref.repo}" onclick={() => workflowList.remove(ref)}>
+          ×
+        </button>
+      </span>
     </article>
   {:else}
     <p class="muted">No workflows watched yet.</p>
@@ -157,9 +159,15 @@
     font-weight: 600;
     text-decoration: none;
   }
+  /* Pinned to the right whatever the row holds, so the buttons never move while the status loads. */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
   /* Shown on hover or keyboard focus only, so rows stay quiet; it keeps its space so nothing shifts. */
   .run-link {
-    margin-left: auto;
     font-size: 12px;
     font-weight: 400;
     opacity: 0;
