@@ -7,6 +7,10 @@ const SEARCH_FIELDS = 'summary,status,priority,issuetype,labels,updated';
 const MAXIMUM_ISSUES = 100;
 const CURRENT_USER_PATH = '/rest/api/2/myself';
 
+// The browser would add the user's Jira sign-in cookies, and Jira then lets a request through even when its
+// API token is wrong. Without cookies, only the token can authenticate.
+const TOKEN_ONLY = { redirect: 'manual', credentials: 'omit' } as const;
+
 export interface JiraCredentials {
   baseUrl: string;
   email: string;
@@ -65,7 +69,7 @@ export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: Jir
     const query = new URLSearchParams({ jql, fields: SEARCH_FIELDS, maxResults: String(MAXIMUM_ISSUES) });
     const response = await fetchFn(`${withoutTrailingSlash(baseUrl)}${SEARCH_PATH}?${query}`, {
       method: 'GET',
-      redirect: 'manual',
+      ...TOKEN_ONLY,
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
     const body = await readJson<{ issues: JiraIssuePayload[] }>(response);
@@ -78,7 +82,7 @@ export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: Jir
   const getTransitions = async (issueKey: string): Promise<JiraTransition[]> => {
     const response = await fetchFn(transitionsUrl(issueKey), {
       method: 'GET',
-      redirect: 'manual',
+      ...TOKEN_ONLY,
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
     const body = await readJson<{ transitions: TransitionPayload[] }>(response);
@@ -89,7 +93,7 @@ export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: Jir
   const transitionIssue = async (issueKey: string, transitionId: string): Promise<void> => {
     const response = await fetchFn(transitionsUrl(issueKey), {
       method: 'POST',
-      redirect: 'manual',
+      ...TOKEN_ONLY,
       headers: {
         Authorization: authorization,
         'Content-Type': 'application/json',
@@ -106,10 +110,12 @@ export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: Jir
   const verifyAccount = async (): Promise<string> => {
     const response = await fetchFn(`${withoutTrailingSlash(baseUrl)}${CURRENT_USER_PATH}`, {
       method: 'GET',
-      redirect: 'manual',
+      ...TOKEN_ONLY,
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
-    return (await readJson<{ displayName: string }>(response)).displayName;
+    const account = await readJson<{ accountId?: string; displayName?: string }>(response);
+    if (!account.accountId) throw new Error('Jira did not recognise the credentials.');
+    return account.displayName ?? account.accountId;
   };
 
   return { searchIssues, getTransitions, transitionIssue, verifyAccount };

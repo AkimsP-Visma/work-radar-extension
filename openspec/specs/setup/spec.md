@@ -73,6 +73,10 @@ The settings page SHALL offer a Test button next to each token field. It SHALL c
 - **WHEN** the service rejects the token
 - **THEN** the page shows the failure message, for example "GitHub rejected the request (401)."
 
+#### Scenario: Wrong Jira token while signed in to Jira
+- **WHEN** the user is signed in to Jira in the browser, types a wrong Jira token and presses Test
+- **THEN** the page shows a failure, not "Token works"
+
 #### Scenario: Saved token tested
 - **WHEN** a token is saved, its field is empty and the user presses Test
 - **THEN** the saved token is the one checked

@@ -54,7 +54,11 @@ When Jira cannot be read the extension SHALL report why, and SHALL NOT report pa
 - **THEN** the failure message is "Jira answered with a page that is not JSON: check the base url."
 
 ### Requirement: Authenticate with email and API token
-The extension SHALL authenticate to Jira with the configured account email and API token, and SHALL NOT contact Jira unless both are configured.
+The extension SHALL authenticate to Jira with the configured account email and API token alone, SHALL NOT send the browser's Jira cookies, and SHALL NOT contact Jira unless both are configured.
+
+#### Scenario: Wrong token while signed in to Jira in the browser
+- **WHEN** the user is signed in to Jira in the browser and the configured API token is wrong
+- **THEN** Jira requests fail as rejected instead of succeeding on the browser session
 
 #### Scenario: Only the email is configured
 - **WHEN** the Jira email is set but the API token is empty

@@ -130,7 +130,7 @@ test('reports why Jira refused a transition', async () => {
 });
 
 test('verifies the credentials by reading the signed-in account', async () => {
-  const { fetchFn, calls } = recordingFetch(jsonResponse({ displayName: 'Ada Lovelace' }));
+  const { fetchFn, calls } = recordingFetch(jsonResponse({ accountId: 'abc123', displayName: 'Ada Lovelace' }));
   const client = createJiraClient({ ...credentials, fetchFn });
 
   assert.equal(await client.verifyAccount(), 'Ada Lovelace');
@@ -143,4 +143,28 @@ test('reports rejected credentials when verifying', async () => {
   const client = createJiraClient({ ...credentials, fetchFn });
 
   await assert.rejects(client.verifyAccount(), /Jira rejected the request \(401\)/);
+});
+
+test('rejects an answer that names no account, as when Jira ignored the credentials', async () => {
+  const { fetchFn } = recordingFetch(jsonResponse({ displayName: 'Anonymous' }));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await assert.rejects(client.verifyAccount(), /did not recognise/);
+});
+
+test('sends no cookies, so only the API token can authenticate a request', async () => {
+  const calls = [];
+  const fetchFn = async (url, options) => {
+    calls.push({ url, options });
+    return jsonResponse({ issues: [], transitions: [], accountId: 'abc123' });
+  };
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await client.searchIssues('project = ABC');
+  await client.getTransitions('ABC-1');
+  await client.transitionIssue('ABC-1', '31');
+  await client.verifyAccount();
+
+  assert.equal(calls.length, 4);
+  assert.deepEqual(calls.map((call) => call.options.credentials), ['omit', 'omit', 'omit', 'omit']);
 });
