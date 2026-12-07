@@ -19,5 +19,10 @@ working after the plugin is removed.
   it is how the user checks that the right build is loaded. Run
   `npm version <next> --no-git-tag-version` (updates `package.json` and `package-lock.json`), set
   the same version in `public/manifest.json`, then rebuild with `npm run build`.
+- **Rerender the README screenshots when the dashboard or popup look changes.** Run `npm run screenshots` and
+  commit the new `docs/screenshots/*.png`. Do it only when something those two pages show changes (layout, text,
+  chips, a new section or button); the settings page, the background worker and non-visual changes need nothing, as
+  the README has no picture of them. When a new feature should appear in the pictures, add it to
+  `docs/preview/sample-data.ts` first. Look at the new pictures before committing them.
 - **Don't create worktrees.** Work directly in the main checkout. The extension is loaded unpacked
   from the main checkout's `dist` folder, so a change made in a worktree never reaches Chrome.

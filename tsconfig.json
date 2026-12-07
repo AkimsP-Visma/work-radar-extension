@@ -13,5 +13,5 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts", "svelte.config.js"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "docs/**/*.ts", "vite.config.ts", "svelte.config.js"]
 }

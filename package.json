@@ -1,13 +1,14 @@
 {
   "name": "work-radar-extension",
-  "version": "0.4.4",
+  "version": "0.4.13",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "build": "vite build",
-    "dev": "vite build --watch"
+    "dev": "vite build --watch",
+    "screenshots": "node docs/capture-screenshots.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
