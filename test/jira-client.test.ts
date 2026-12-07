@@ -128,3 +128,19 @@ test('reports why Jira refused a transition', async () => {
 
   await assert.rejects(client.transitionIssue('ABC-1', '41'), /Jira refused the move \(400\): Resolution is required\./);
 });
+
+test('verifies the credentials by reading the signed-in account', async () => {
+  const { fetchFn, calls } = recordingFetch(jsonResponse({ displayName: 'Ada Lovelace' }));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  assert.equal(await client.verifyAccount(), 'Ada Lovelace');
+  assert.equal(calls[0].url, 'https://example.atlassian.net/rest/api/2/myself');
+  assert.equal(calls[0].options.redirect, 'manual');
+});
+
+test('reports rejected credentials when verifying', async () => {
+  const { fetchFn } = recordingFetch(jsonResponse({}, { status: 401 }));
+  const client = createJiraClient({ ...credentials, fetchFn });
+
+  await assert.rejects(client.verifyAccount(), /Jira rejected the request \(401\)/);
+});

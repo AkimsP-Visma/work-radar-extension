@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { requestCredentialTest } from '../shared/messages.ts';
   import { githubTokenUrl, JIRA_TOKEN_URL } from '../shared/setup.ts';
   import { clearToken, loadTokenPresence, setToken, TOKEN_NAMES } from '../shared/secure-store.ts';
   import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../shared/storage.ts';
@@ -8,6 +9,13 @@
   let newTokens = $state<Record<TokenName, string>>({ github: '', jira: '' });
   let isTokenSaved = $state<TokenPresence>({ github: false, jira: false });
   let isSaved = $state(false);
+
+  interface TestOutcome {
+    isWorking: boolean;
+    message: string;
+  }
+  let testOutcomes = $state<Record<TokenName, TestOutcome | null>>({ github: null, jira: null });
+  let isTesting = $state<Record<TokenName, boolean>>({ github: false, jira: false });
 
   const reloadTokenPresence = async () => {
     isTokenSaved = await loadTokenPresence();
@@ -29,13 +37,40 @@
     isSaved = true;
   };
 
+  const test = async (name: TokenName) => {
+    isTesting[name] = true;
+    testOutcomes[name] = null;
+    try {
+      const account = await requestCredentialTest(name, newTokens[name], settings.jiraEmail);
+      testOutcomes[name] = { isWorking: true, message: `Token works: signed in as ${account}.` };
+    } catch (error) {
+      testOutcomes[name] = { isWorking: false, message: error instanceof Error ? error.message : String(error) };
+    } finally {
+      isTesting[name] = false;
+    }
+  };
+
   const remove = async (name: TokenName) => {
     await clearToken(name);
     await reloadTokenPresence();
   };
 </script>
 
-{#snippet tokenStatus(name: TokenName)}
+{#snippet tokenField(name: TokenName)}
+  <span class="token-row">
+    <input
+      type="password"
+      bind:value={newTokens[name]}
+      oninput={() => (testOutcomes[name] = null)}
+      autocomplete="off"
+    />
+    <button type="button" disabled={isTesting[name]} onclick={() => test(name)}>
+      {isTesting[name] ? 'Testing...' : 'Test'}
+    </button>
+  </span>
+  {#if testOutcomes[name]}
+    <span class={testOutcomes[name].isWorking ? 'good' : 'error'} role="status">{testOutcomes[name].message}</span>
+  {/if}
   {#if isTokenSaved[name]}
     <span class="saved-token">
       A token is saved. Type a new one to replace it.
@@ -55,8 +90,7 @@
   <form onsubmit={save} oninput={() => (isSaved = false)}>
     <label>
       GitHub token
-      <input type="password" bind:value={newTokens.github} autocomplete="off" />
-      {@render tokenStatus('github')}
+      {@render tokenField('github')}
       <small class="muted">
         Classic token with the repo scope.
         <a href={githubTokenUrl()} target="_blank" rel="noopener noreferrer">Create one</a>
@@ -71,8 +105,7 @@
 
     <label>
       Jira API token
-      <input type="password" bind:value={newTokens.jira} autocomplete="off" />
-      {@render tokenStatus('jira')}
+      {@render tokenField('jira')}
       <small class="muted">
         <a href={JIRA_TOKEN_URL} target="_blank" rel="noopener noreferrer">Create an API token</a>
         with your Atlassian account.
@@ -118,6 +151,20 @@
     border-radius: 6px;
     background: var(--surface);
     color: var(--text);
+  }
+  .token-row {
+    display: flex;
+    gap: 8px;
+  }
+  .token-row input {
+    flex: 1;
+  }
+  .good {
+    color: var(--good);
+    font-weight: 400;
+  }
+  .error {
+    font-weight: 400;
   }
   .saved-token {
     display: flex;

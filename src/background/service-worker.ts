@@ -2,8 +2,9 @@ import { createClients } from '../shared/clients.ts';
 import { badgeText, refreshRadar } from '../shared/radar.ts';
 import { loadTokens } from '../shared/secure-store.ts';
 import { loadSettings, onSettingsChanged, removePlaintextTokens, saveSnapshot } from '../shared/storage.ts';
-import { isJiraRequest, REFRESH_MESSAGE } from '../shared/messages.ts';
+import { isCredentialTestRequest, isJiraRequest, REFRESH_MESSAGE } from '../shared/messages.ts';
 import { badgeTitle } from '../shared/waiting.ts';
+import { answerCredentialTest } from './credential-test.ts';
 import { answerJiraRequest } from './jira-requests.ts';
 import { announceNewItems } from './notifications.ts';
 
@@ -14,9 +15,11 @@ const BADGE_COLOR = '#dc2626';
 const BADGE_FAILURE_COLOR = '#d97706';
 
 // Tokens are opened here, right before a call, and never kept: only this worker holds them in the clear.
+const loadSavedCredentials = async () => ({ settings: await loadSettings(), tokens: await loadTokens() });
+
 const loadClients = async () => {
-  const settings = await loadSettings();
-  return { settings, ...createClients(settings, await loadTokens()) };
+  const { settings, tokens } = await loadSavedCredentials();
+  return { settings, ...createClients(settings, tokens) };
 };
 
 const refresh = async (): Promise<void> => {
@@ -72,6 +75,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (isJiraRequest(message)) {
     answerJiraRequest(message, async () => (await loadClients()).jiraClient).then(sendResponse);
+    return true;
+  }
+  if (isCredentialTestRequest(message)) {
+    answerCredentialTest(message, loadSavedCredentials).then(sendResponse);
     return true;
   }
   return false;

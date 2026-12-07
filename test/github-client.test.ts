@@ -125,3 +125,18 @@ test('splits many keys over several calls and sends nothing for no keys', async 
 
   assert.equal(manyCalls.length, 2);
 });
+
+test('verifies the token by asking who it belongs to', async () => {
+  const { fetchFn, calls } = recordingFetch(graphqlResponse({ viewer: { login: 'octocat' } }));
+  const client = createGithubClient({ token: 'ghp_x', fetchFn });
+
+  assert.equal(await client.verifyAccount(), 'octocat');
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer ghp_x');
+});
+
+test('reports a rejected token when verifying', async () => {
+  const { fetchFn } = recordingFetch(new Response('{}', { status: 401 }));
+  const client = createGithubClient({ token: 'ghp_x', fetchFn });
+
+  await assert.rejects(client.verifyAccount(), /GitHub rejected the request \(401\)/);
+});

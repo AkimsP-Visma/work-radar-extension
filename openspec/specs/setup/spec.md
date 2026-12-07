@@ -62,6 +62,33 @@ The settings page SHALL offer fields for the GitHub token, the Jira account emai
 - **WHEN** the user presses Remove next to a saved token
 - **THEN** the token is deleted and the notice for that source appears
 
+### Requirement: Test a token from the settings page
+The settings page SHALL offer a Test button next to each token field. It SHALL check the token typed in the field, or the saved token when the field is empty, against its service without saving anything, and SHALL show either "Token works: signed in as <name>." with the account's name or the reason the check failed. The Jira check SHALL use the email as typed in the page, or the saved email when the field is empty. A shown result SHALL disappear when the token field is edited.
+
+#### Scenario: Working GitHub token
+- **WHEN** the user types a valid GitHub token and presses Test
+- **THEN** the page shows "Token works: signed in as" followed by the GitHub login, and the token is not saved until the user presses Save
+
+#### Scenario: Rejected token
+- **WHEN** the service rejects the token
+- **THEN** the page shows the failure message, for example "GitHub rejected the request (401)."
+
+#### Scenario: Saved token tested
+- **WHEN** a token is saved, its field is empty and the user presses Test
+- **THEN** the saved token is the one checked
+
+#### Scenario: Nothing to test
+- **WHEN** no token is typed or saved and the user presses Test
+- **THEN** the page says there is no token to test
+
+#### Scenario: Jira email missing
+- **WHEN** the Jira email is empty in the page and not saved, and the user presses Test next to the Jira token
+- **THEN** the page says that Jira needs an account email and a token
+
+#### Scenario: Token edited after a test
+- **WHEN** the user edits a token field after a test result is shown
+- **THEN** the result disappears
+
 ### Requirement: Explain the token requirements
 The settings page SHALL say that the GitHub token is a classic token with the repo scope that may need to be authorized for an organization that uses single sign-on, SHALL link to both token pages, and SHALL state that tokens are encrypted with a key kept in the same browser profile, which stops tools that scan for token patterns but not someone who can read the whole profile.
 

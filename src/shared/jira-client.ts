@@ -5,6 +5,7 @@ import { withoutTrailingSlash } from './url.ts';
 const SEARCH_PATH = '/rest/api/2/search/jql';
 const SEARCH_FIELDS = 'summary,status,priority,issuetype,labels,updated';
 const MAXIMUM_ISSUES = 100;
+const CURRENT_USER_PATH = '/rest/api/2/myself';
 
 export interface JiraCredentials {
   baseUrl: string;
@@ -22,6 +23,7 @@ export interface JiraClient {
   searchIssues(jql: string): Promise<JiraItem[]>;
   getTransitions(issueKey: string): Promise<JiraTransition[]>;
   transitionIssue(issueKey: string, transitionId: string): Promise<void>;
+  verifyAccount(): Promise<string>;
 }
 
 interface TransitionPayload {
@@ -101,5 +103,14 @@ export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: Jir
     throw new Error(`Jira refused the move (${response.status})${reason ? `: ${reason}` : '.'}`);
   };
 
-  return { searchIssues, getTransitions, transitionIssue };
+  const verifyAccount = async (): Promise<string> => {
+    const response = await fetchFn(`${withoutTrailingSlash(baseUrl)}${CURRENT_USER_PATH}`, {
+      method: 'GET',
+      redirect: 'manual',
+      headers: { Authorization: authorization, Accept: 'application/json' },
+    });
+    return (await readJson<{ displayName: string }>(response)).displayName;
+  };
+
+  return { searchIssues, getTransitions, transitionIssue, verifyAccount };
 };

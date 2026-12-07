@@ -1,5 +1,5 @@
 import type { JiraClient } from '../shared/jira-client.ts';
-import { JIRA_MOVE_MESSAGE, type JiraReply, type JiraRequest } from '../shared/messages.ts';
+import { JIRA_MOVE_MESSAGE, type WorkerReply, type JiraRequest } from '../shared/messages.ts';
 
 const callJira = async (client: JiraClient, request: JiraRequest): Promise<unknown> => {
   if (request.type === JIRA_MOVE_MESSAGE) return client.transitionIssue(request.issueKey, request.transitionId);
@@ -9,7 +9,7 @@ const callJira = async (client: JiraClient, request: JiraRequest): Promise<unkno
 export const answerJiraRequest = async (
   request: JiraRequest,
   loadJiraClient: () => Promise<JiraClient | null>,
-): Promise<JiraReply<unknown>> => {
+): Promise<WorkerReply<unknown>> => {
   try {
     const client = await loadJiraClient();
     if (!client) throw new Error('Jira credentials are not set.');

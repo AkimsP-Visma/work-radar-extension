@@ -5,6 +5,7 @@ import type { GithubItem } from './types.ts';
 const GRAPHQL_URL = 'https://api.github.com/graphql';
 const SEARCH_RESULT_LIMIT = 50;
 const OPEN_PULL_REQUESTS = 'is:pr is:open archived:false';
+const VIEWER_QUERY = 'query { viewer { login } }';
 
 const PULL_REQUEST_QUERY = `
   fragment PullRequestFields on PullRequest {
@@ -34,6 +35,7 @@ const PULL_REQUEST_QUERY = `
 export interface GithubClient {
   fetchPullRequests(): Promise<{ reviewRequested: GithubItem[]; authored: GithubItem[] }>;
   fetchPullRequestCounts(issueKeys: string[]): Promise<Record<string, PullRequestCounts>>;
+  verifyAccount(): Promise<string>;
 }
 
 // Aliased searches in one query count as one point of rate limit, so a chunk costs the same as a single search.
@@ -116,5 +118,14 @@ export const createGithubClient = ({
     return counts;
   };
 
-  return { fetchPullRequests, fetchPullRequestCounts };
+  const verifyAccount = async (): Promise<string> => {
+    const response = await fetchFn(GRAPHQL_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: VIEWER_QUERY }),
+    });
+    return (await readGraphqlData<{ viewer: { login: string } }>(response)).viewer.login;
+  };
+
+  return { fetchPullRequests, fetchPullRequestCounts, verifyAccount };
 };
