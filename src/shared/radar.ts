@@ -2,7 +2,8 @@ import type { GithubClient } from './github-client.ts';
 import type { JiraClient } from './jira-client.ts';
 import type { PullRequestCounts } from './pull-request-counts.ts';
 import { SECTION_DEFINITIONS } from './sections.ts';
-import type { Sections, Settings, Snapshot, SourceName } from './types.ts';
+import type { Sections, Settings, Snapshot, SourceName, WorkflowStatus } from './types.ts';
+import type { WorkflowRef } from './workflow-ref.ts';
 import { waitingItems } from './waiting.ts';
 
 const JIRA_ASSIGNED_JQL = 'assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC';
@@ -60,10 +61,30 @@ const loadPullRequestCounts = async (
   }
 };
 
+// A workflow that cannot be read is shown as a failed row, so it never costs the pull requests or the other workflows.
+// One after another, like the counts, to stay clear of GitHub's secondary rate limit.
+const loadWorkflowStatuses = async (
+  githubClient: GithubClient | null,
+  refs: WorkflowRef[],
+): Promise<WorkflowStatus[]> => {
+  if (!githubClient) return [];
+  const statuses: WorkflowStatus[] = [];
+  for (const ref of refs) {
+    try {
+      statuses.push(await githubClient.fetchWorkflowStatus(ref));
+    } catch (error) {
+      console.error(`Work Radar: reading workflow ${ref.owner}/${ref.repo}/${ref.file} failed:`, error);
+      statuses.push({ ref, failure: error instanceof Error ? error.message : String(error) });
+    }
+  }
+  return statuses;
+};
+
 export interface RefreshInput {
   settings: Pick<Settings, 'jiraFilterJql'>;
   githubClient: GithubClient | null;
   jiraClient: JiraClient | null;
+  workflowRefs?: WorkflowRef[];
   now?: Date;
 }
 
@@ -71,6 +92,7 @@ export const refreshRadar = async ({
   settings,
   githubClient,
   jiraClient,
+  workflowRefs = [],
   now = new Date(),
 }: RefreshInput): Promise<Snapshot> => {
   const [github, jira] = await Promise.all([
@@ -79,11 +101,13 @@ export const refreshRadar = async ({
   ]);
 
   const pullRequestCounts = await loadPullRequestCounts(githubClient, jira.sections);
+  const workflows = await loadWorkflowStatuses(githubClient, workflowRefs);
 
   return {
     sections: { ...EMPTY_SECTIONS, ...github.sections, ...jira.sections },
     errors: { ...github.errors, ...jira.errors },
     pullRequestCounts,
+    workflows,
     refreshedAt: now.toISOString(),
   };
 };

@@ -1,7 +1,7 @@
 import { createClients } from '../shared/clients.ts';
 import { badgeText, refreshRadar } from '../shared/radar.ts';
 import { loadTokens } from '../shared/secure-store.ts';
-import { loadSettings, onSettingsChanged, removePlaintextTokens, saveSnapshot } from '../shared/storage.ts';
+import { loadSettings, loadWorkflowRefs, onSettingsChanged, removePlaintextTokens, saveSnapshot } from '../shared/storage.ts';
 import { isCredentialTestRequest, isJiraRequest, REFRESH_MESSAGE } from '../shared/messages.ts';
 import { badgeTitle } from '../shared/waiting.ts';
 import { answerCredentialTest } from './credential-test.ts';
@@ -24,7 +24,8 @@ const loadClients = async () => {
 
 const refresh = async (): Promise<void> => {
   const { settings, githubClient, jiraClient } = await loadClients();
-  const snapshot = await refreshRadar({ settings, githubClient, jiraClient });
+  const workflowRefs = await loadWorkflowRefs();
+  const snapshot = await refreshRadar({ settings, githubClient, jiraClient, workflowRefs });
 
   for (const [source, message] of Object.entries(snapshot.errors)) {
     console.error(`Work Radar: ${source} refresh failed: ${message}`);

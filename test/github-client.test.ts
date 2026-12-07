@@ -140,3 +140,86 @@ test('reports a rejected token when verifying', async () => {
 
   await assert.rejects(client.verifyAccount(), /GitHub rejected the request \(401\)/);
 });
+
+const jsonResponse = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const routedFetch = (routes) => {
+  const calls = [];
+  const fetchFn = async (url, options) => {
+    calls.push({ url, options });
+    const path = new URL(url).pathname + new URL(url).search;
+    const route = Object.entries(routes).find(([prefix]) => path.startsWith(prefix));
+    return route ? route[1] : jsonResponse({ message: 'Not Found' }, 404);
+  };
+  return { fetchFn, calls };
+};
+
+const CICD_REF = { owner: 'acme', repo: 'widgets', file: 'cicd.yml' };
+
+test('reads the latest run of a workflow on the default branch', async () => {
+  const { fetchFn, calls } = routedFetch({
+    '/repos/acme/widgets/actions/workflows/cicd.yml/runs': jsonResponse({
+      workflow_runs: [
+        { status: 'completed', conclusion: 'failure', html_url: 'https://github.com/acme/widgets/actions/runs/9', run_started_at: '2026-12-07T08:40:00Z', updated_at: '2026-12-07T09:00:00Z' },
+      ],
+    }),
+    '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'https://github.com/acme/widgets/actions/workflows/cicd.yml' }),
+    '/repos/acme/widgets': jsonResponse({ default_branch: 'develop' }),
+  });
+
+  const status = await createGithubClient({ token: 'secret', fetchFn }).fetchWorkflowStatus(CICD_REF);
+
+  assert.deepEqual(status, {
+    ref: CICD_REF,
+    name: 'CI/CD',
+    state: 'failure',
+    url: 'https://github.com/acme/widgets/actions/workflows/cicd.yml',
+    runUrl: 'https://github.com/acme/widgets/actions/runs/9',
+    eventAt: '2026-12-07T09:00:00Z',
+  });
+  const runsCall = calls.find((call) => call.url.includes('/runs'));
+  assert.match(runsCall.url, /branch=develop/);
+  assert.match(runsCall.url, /per_page=1/);
+  assert.equal(runsCall.options.headers.Authorization, 'Bearer secret');
+});
+
+test('a workflow that has never run shows no state and has no run to open', async () => {
+  const { fetchFn } = routedFetch({
+    '/repos/acme/widgets/actions/workflows/cicd.yml/runs': jsonResponse({ workflow_runs: [] }),
+    '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'https://github.com/acme/widgets/actions/workflows/cicd.yml' }),
+    '/repos/acme/widgets': jsonResponse({ default_branch: 'main' }),
+  });
+
+  const status = await createGithubClient({ token: 'secret', fetchFn }).fetchWorkflowStatus(CICD_REF);
+
+  assert.equal(status.state, 'none');
+  assert.equal(status.url, 'https://github.com/acme/widgets/actions/workflows/cicd.yml');
+  assert.equal(status.runUrl, null);
+  assert.equal(status.eventAt, null);
+});
+
+test('a run still going is dated by when it started, a finished one by when it ended', async () => {
+  const statusOf = async (run) => {
+    const { fetchFn } = routedFetch({
+      '/repos/acme/widgets/actions/workflows/cicd.yml/runs': jsonResponse({ workflow_runs: [{ html_url: 'r', ...run }] }),
+      '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'w' }),
+      '/repos/acme/widgets': jsonResponse({ default_branch: 'main' }),
+    });
+    return createGithubClient({ token: 'secret', fetchFn }).fetchWorkflowStatus(CICD_REF);
+  };
+  const times = { run_started_at: '2026-12-07T08:40:00Z', created_at: '2026-12-07T08:39:00Z', updated_at: '2026-12-07T08:59:00Z' };
+
+  assert.equal((await statusOf({ status: 'in_progress', conclusion: null, ...times })).eventAt, '2026-12-07T08:40:00Z');
+  assert.equal((await statusOf({ status: 'queued', conclusion: null, ...times, run_started_at: null })).eventAt, '2026-12-07T08:39:00Z');
+  assert.equal((await statusOf({ status: 'completed', conclusion: 'success', ...times })).eventAt, '2026-12-07T08:59:00Z');
+});
+
+test('explains that the token may lack access when the workflow is not found', async () => {
+  const { fetchFn } = routedFetch({});
+
+  await assert.rejects(
+    createGithubClient({ token: 'secret', fetchFn }).fetchWorkflowStatus(CICD_REF),
+    /Actions: read/,
+  );
+});

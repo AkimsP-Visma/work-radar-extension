@@ -1,8 +1,12 @@
 import { mapPullRequestNodes, type PullRequestNode } from './github-mapper.ts';
 import { countPullRequests, type PullRequestCounts, type PullRequestStateNode } from './pull-request-counts.ts';
-import type { GithubItem } from './types.ts';
+import type { GithubItem, WorkflowRunStatus } from './types.ts';
+import type { WorkflowRef } from './workflow-ref.ts';
+import { workflowStateOf } from './workflow-state.ts';
 
 const GRAPHQL_URL = 'https://api.github.com/graphql';
+const REST_URL = 'https://api.github.com';
+const REST_API_VERSION = '2022-11-28';
 const SEARCH_RESULT_LIMIT = 50;
 const OPEN_PULL_REQUESTS = 'is:pr is:open archived:false';
 const VIEWER_QUERY = 'query { viewer { login } }';
@@ -35,6 +39,7 @@ const PULL_REQUEST_QUERY = `
 export interface GithubClient {
   fetchPullRequests(): Promise<{ reviewRequested: GithubItem[]; authored: GithubItem[] }>;
   fetchPullRequestCounts(issueKeys: string[]): Promise<Record<string, PullRequestCounts>>;
+  fetchWorkflowStatus(ref: WorkflowRef): Promise<WorkflowRunStatus>;
   verifyAccount(): Promise<string>;
 }
 
@@ -70,6 +75,24 @@ const readGraphqlData = async <Data>(response: Response): Promise<Data> => {
   }
   return body.data;
 };
+
+interface WorkflowResponse {
+  name: string;
+  html_url: string;
+}
+
+interface WorkflowRunsResponse {
+  workflow_runs: {
+    status: string;
+    conclusion: string | null;
+    html_url: string;
+    created_at: string;
+    run_started_at: string | null;
+    updated_at: string;
+  }[];
+}
+
+const NOT_ACCESSIBLE_STATUSES = [403, 404];
 
 export const createGithubClient = ({
   token,
@@ -118,6 +141,46 @@ export const createGithubClient = ({
     return counts;
   };
 
+  // Actions has no GraphQL surface for a workflow's runs, so these calls use the REST API.
+  const getRest = async <Body>(path: string): Promise<Body> => {
+    const response = await fetchFn(`${REST_URL}${path}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': REST_API_VERSION,
+      },
+    });
+    if (NOT_ACCESSIBLE_STATUSES.includes(response.status)) {
+      throw new Error(
+        `GitHub could not show this workflow (${response.status}). Check the address and that the token has Actions: read on the repository.`,
+      );
+    }
+    if (!response.ok) throw new Error(`GitHub rejected the request (${response.status}).`);
+    return response.json();
+  };
+
+  const fetchWorkflowStatus = async (ref: WorkflowRef): Promise<WorkflowRunStatus> => {
+    const repositoryPath = `/repos/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}`;
+    const workflowPath = `${repositoryPath}/actions/workflows/${encodeURIComponent(ref.file)}`;
+    const [workflow, repository] = await Promise.all([
+      getRest<WorkflowResponse>(workflowPath),
+      getRest<{ default_branch: string }>(repositoryPath),
+    ]);
+    const query = `per_page=1&exclude_pull_requests=true&branch=${encodeURIComponent(repository.default_branch)}`;
+    const [latestRun] = (await getRest<WorkflowRunsResponse>(`${workflowPath}/runs?${query}`)).workflow_runs;
+    if (!latestRun) return { ref, name: workflow.name, state: 'none', url: workflow.html_url, runUrl: null, eventAt: null };
+    const state = workflowStateOf(latestRun.status, latestRun.conclusion);
+    const isUnfinished = state === 'running' || state === 'queued';
+    return {
+      ref,
+      name: workflow.name,
+      state,
+      url: workflow.html_url,
+      runUrl: latestRun.html_url,
+      eventAt: isUnfinished ? (latestRun.run_started_at ?? latestRun.created_at) : latestRun.updated_at,
+    };
+  };
+
   const verifyAccount = async (): Promise<string> => {
     const response = await fetchFn(GRAPHQL_URL, {
       method: 'POST',
@@ -127,5 +190,5 @@ export const createGithubClient = ({
     return (await readGraphqlData<{ viewer: { login: string } }>(response)).viewer.login;
   };
 
-  return { fetchPullRequests, fetchPullRequestCounts, verifyAccount };
+  return { fetchPullRequests, fetchPullRequestCounts, fetchWorkflowStatus, verifyAccount };
 };

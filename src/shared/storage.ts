@@ -1,5 +1,6 @@
 import { isTokenStorageKey } from './secure-store.ts';
 import type { Settings, Snapshot } from './types.ts';
+import { isWorkflowRef, type WorkflowRef } from './workflow-ref.ts';
 
 const SNAPSHOT_KEY = 'snapshot';
 
@@ -28,6 +29,7 @@ export const loadSnapshot = async (): Promise<Snapshot | null> => {
 
 const KNOWN_IDS_KEY = 'knownWaitingIds';
 const COLLAPSED_KEY = 'collapsedStatuses';
+const WORKFLOWS_KEY = 'watchedWorkflows';
 
 export const loadKnownIds = async (): Promise<string[] | null> => {
   const stored = await chrome.storage.local.get(KNOWN_IDS_KEY);
@@ -44,6 +46,15 @@ export const loadCollapsedStatuses = async (): Promise<string[]> => {
 
 export const saveCollapsedStatuses = (statuses: string[]): Promise<void> =>
   chrome.storage.local.set({ [COLLAPSED_KEY]: statuses });
+
+export const loadWorkflowRefs = async (): Promise<WorkflowRef[]> => {
+  const stored = await chrome.storage.local.get(WORKFLOWS_KEY);
+  const value = stored[WORKFLOWS_KEY];
+  return Array.isArray(value) ? value.filter(isWorkflowRef) : [];
+};
+
+export const saveWorkflowRefs = (refs: WorkflowRef[]): Promise<void> =>
+  chrome.storage.local.set({ [WORKFLOWS_KEY]: refs });
 
 export const onSnapshotChanged = (listener: (snapshot: Snapshot) => void): void => {
   chrome.storage.onChanged.addListener((changes, area) => {

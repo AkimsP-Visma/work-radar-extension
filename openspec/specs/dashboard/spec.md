@@ -149,6 +149,52 @@ When a source failed, its column SHALL show the failure message, headed by the s
 - **WHEN** a refresh after a failure succeeds
 - **THEN** the column shows its sections again
 
+### Requirement: Show watched workflows below the pull requests
+The GitHub column SHALL end with a "GitHub Actions" section that shows its count and one row for each watched workflow: a chip with the state of the latest run, the repository name without its owner, the workflow name as a link to the workflow's page, and how long ago the latest run started or ended. A row with a latest run SHALL also have a "Latest run" link, shown only while the pointer is over the row or the link has keyboard focus.
+
+#### Scenario: Passing workflow
+- **WHEN** the latest run of `cicd.yml` in `Acme/Widgets` passed 2 hours ago and the workflow is named "CI/CD"
+- **THEN** its row shows a green "Passed" chip, "Widgets", the link "CI/CD" and "ended 2h ago", and no owner
+
+#### Scenario: Run in progress
+- **WHEN** the latest run started 5 minutes ago and is still running or queued
+- **THEN** the row reads "started 5m ago" and a finished run reads "ended" with its age instead
+
+#### Scenario: Open the latest run
+- **WHEN** the user hovers a row whose workflow has a latest run and follows "Latest run"
+- **THEN** that run opens in a new tab, and the workflow name opens the workflow's page instead
+
+#### Scenario: Chip colors
+- **WHEN** the latest run passed, failed, is running or queued, or was cancelled, skipped or absent
+- **THEN** the chip reads Passed in green, Failed in red, Running or Queued in amber, and Cancelled, Skipped or No runs in neutral
+
+#### Scenario: Workflow cannot be read
+- **WHEN** a workflow could not be read
+- **THEN** its row shows a red "Unavailable" chip, its file name and the message
+
+#### Scenario: Status not yet arrived
+- **WHEN** the user has just added a workflow and its status has not arrived yet
+- **THEN** its row is shown at once with a "Loading..." chip
+
+### Requirement: Add and remove watched workflows on the dashboard
+The "GitHub Actions" heading SHALL have a "+" button that reveals a field for a workflow address with an Add button, and hides it again when pressed a second time or after a workflow is added. Each row SHALL have a button to stop watching it, and the section SHALL show "No workflows watched yet." when the list is empty.
+
+#### Scenario: Field hidden by default
+- **WHEN** the dashboard is opened
+- **THEN** no address field is shown until the user presses "+"
+
+#### Scenario: Workflow added
+- **WHEN** the user adds a valid workflow address
+- **THEN** the field is hidden again
+
+#### Scenario: Invalid address
+- **WHEN** the user submits an address that is not a workflow address
+- **THEN** the section shows a message and the list is unchanged
+
+#### Scenario: Remove
+- **WHEN** the user presses the button to stop watching a workflow
+- **THEN** its row disappears at once
+
 ### Requirement: Show freshness and refresh
 The header SHALL show how long ago the data was refreshed and a Refresh button that is disabled and reads "Refreshing..." while a refresh runs.
 

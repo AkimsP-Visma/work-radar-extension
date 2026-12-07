@@ -7,14 +7,17 @@
   import SetupNotice from '../shared/SetupNotice.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
   import type { SourceName } from '../shared/types.ts';
+  import { createWorkflowListState } from '../shared/workflow-list-state.svelte.ts';
   import ItemCard from './ItemCard.svelte';
   import JiraStatusGroups from './JiraStatusGroups.svelte';
+  import WorkflowSection from './WorkflowSection.svelte';
 
   const COLUMNS: SourceName[] = ['github', 'jira'];
   const COLUMN_TITLES: Record<SourceName, string> = { github: 'GitHub', jira: 'Jira' };
 
   const snapshotState = createSnapshotState();
   const collapsedState = createCollapsedState();
+  const workflowList = createWorkflowListState();
   let isRefreshing = $state(false);
 
   const refresh = async () => {
@@ -67,6 +70,10 @@
                 {/if}
               </section>
             {/each}
+            {#if column === 'github'}
+              <!-- A snapshot stored before workflows existed has none. -->
+              <WorkflowSection {workflowList} statuses={snapshotState.current.workflows ?? []} />
+            {/if}
           {/if}
         </div>
       {/each}

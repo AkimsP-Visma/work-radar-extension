@@ -1,4 +1,6 @@
 import type { PullRequestCounts } from './pull-request-counts.ts';
+import type { WorkflowRef } from './workflow-ref.ts';
+import type { WorkflowState } from './workflow-state.ts';
 
 export type ReviewDecision = 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED';
 export type CheckState = 'SUCCESS' | 'FAILURE' | 'PENDING' | 'ERROR' | 'EXPECTED';
@@ -45,11 +47,31 @@ export type SourceName = 'github' | 'jira';
 export type SectionKey = 'reviewRequested' | 'authored' | 'jiraAssigned' | 'jiraFilter';
 export type Sections = Record<SectionKey, WorkItem[]>;
 
+// The latest run of a watched workflow on its repository's default branch.
+export interface WorkflowRunStatus {
+  ref: WorkflowRef;
+  name: string;
+  state: WorkflowState;
+  // The workflow's own page, and its latest run (none when it has never run).
+  url: string;
+  runUrl: string | null;
+  // When the run started while it is queued or running, when it ended otherwise; none without a run.
+  eventAt: string | null;
+}
+
+export interface WorkflowFailure {
+  ref: WorkflowRef;
+  failure: string;
+}
+
+export type WorkflowStatus = WorkflowRunStatus | WorkflowFailure;
+
 export interface Snapshot {
   sections: Sections;
   errors: Partial<Record<SourceName, string>>;
   // Pull requests that mention each Jira issue key; empty when they could not be counted.
   pullRequestCounts: Record<string, PullRequestCounts>;
+  workflows: WorkflowStatus[];
   refreshedAt: string;
 }
 

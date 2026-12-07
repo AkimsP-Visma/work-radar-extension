@@ -164,3 +164,42 @@ test('records no pull request counts when a source is missing', async () => {
 
   assert.deepEqual(snapshot.pullRequestCounts, {});
 });
+
+const CICD = { owner: 'acme', repo: 'widgets', file: 'cicd.yml' };
+const NIGHTLY = { owner: 'acme', repo: 'widgets', file: 'nightly.yml' };
+
+test('records the status of each watched workflow, in the order they were added', async () => {
+  const githubClient = {
+    ...workingGithub,
+    fetchWorkflowStatus: async (ref) => ({ ref, name: ref.file, state: 'success', url: 'u', eventAt: null }),
+  };
+
+  const snapshot = await refreshRadar({ settings, githubClient, jiraClient: null, workflowRefs: [CICD, NIGHTLY], now: NOW });
+
+  assert.deepEqual(snapshot.workflows.map((workflow) => workflow.ref.file), ['cicd.yml', 'nightly.yml']);
+});
+
+test('one failing workflow is recorded as a failure and does not hide the others or the pull requests', async () => {
+  const githubClient = {
+    ...workingGithub,
+    fetchWorkflowStatus: async (ref) => {
+      if (ref.file === 'cicd.yml') throw new Error('no access');
+      return { ref, name: 'Nightly', state: 'failure', url: 'u', eventAt: null };
+    },
+  };
+
+  const snapshot = await refreshRadar({ settings, githubClient, jiraClient: null, workflowRefs: [CICD, NIGHTLY], now: NOW });
+
+  assert.deepEqual(snapshot.workflows[0], { ref: CICD, failure: 'no access' });
+  assert.equal(snapshot.workflows[1].state, 'failure');
+  assert.equal(snapshot.sections.authored.length, 2);
+  assert.deepEqual(snapshot.errors, {});
+});
+
+test('records no workflows when GitHub is not configured or nothing is watched', async () => {
+  const unconfigured = await refreshRadar({ settings, githubClient: null, jiraClient: null, workflowRefs: [CICD], now: NOW });
+  const nothingWatched = await refreshRadar({ settings, githubClient: workingGithub, jiraClient: null, now: NOW });
+
+  assert.deepEqual(unconfigured.workflows, []);
+  assert.deepEqual(nothingWatched.workflows, []);
+});
