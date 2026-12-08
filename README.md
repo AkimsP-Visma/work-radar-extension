@@ -19,6 +19,19 @@ GitHub Actions workflows you watch, and Jira issues.
 
 A count per section, with a shortcut to the dashboard.
 
+## Install
+
+Chrome installs Work Radar and keeps it up to date by itself. Once per machine, download `install.ps1` from this
+repository and run:
+
+```
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Accept the administrator prompt if it appears, then quit Chrome completely and open it again; the extension shows up
+within about 30 seconds. Run the script with `-Uninstall` to remove it. New versions arrive without any action. Saved
+tokens do not carry over from an unpacked copy, so enter them once in the settings page.
+
 ## Build
 
 ```
