@@ -23,6 +23,8 @@ working after the plugin is removed.
   commit the new `docs/screenshots/*.png`. Do it only when something those two pages show changes (layout, text,
   chips, a new section or button); the settings page, the background worker and non-visual changes need nothing, as
   the README has no picture of them. When a new feature should appear in the pictures, add it to
-  `docs/preview/sample-data.ts` first. Look at the new pictures before committing them.
+  `docs/preview/sample-data.ts` first. Look at the new pictures before committing them. The pictures are rendered from
+  the real dashboard and popup, fed with made-up data from that file, so nothing private is shown. The command needs
+  Chrome or Edge; set `CHROME_PATH` if neither is in a usual place.
 - **Don't create worktrees.** Work directly in the main checkout. The extension is loaded unpacked
   from the main checkout's `dist` folder, so a change made in a worktree never reaches Chrome.

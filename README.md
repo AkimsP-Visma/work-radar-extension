@@ -36,14 +36,3 @@ npm run build
 ```
 
 Then load the `dist` folder as an unpacked extension on `chrome://extensions`.
-
-## Screenshots
-
-The screenshots above are rendered from the real dashboard and popup, fed with made-up data from
-`docs/preview/sample-data.ts`, so nothing private is shown. Rerender them after a change to either page:
-
-```
-npm run screenshots
-```
-
-It needs Chrome or Edge; set `CHROME_PATH` if neither is in a usual place.
