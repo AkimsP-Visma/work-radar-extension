@@ -29,8 +29,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Accept the administrator prompt if it appears, then quit Chrome completely and open it again; the extension shows up
-within about 30 seconds. Run the script with `-Uninstall` to remove it. New versions arrive without any action. Saved
-tokens do not carry over from an unpacked copy, so enter them once in the settings page.
+within about 30 seconds. To remove it, run `uninstall.ps1` from the same folder (or `install.ps1 -Uninstall`).
+New versions arrive without any action. Saved tokens do not carry over from an unpacked copy, so enter them once in the settings page.
 
 ## Build
 

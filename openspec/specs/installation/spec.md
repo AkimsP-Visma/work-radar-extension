@@ -20,11 +20,11 @@ The repository SHALL provide `install.ps1`, which makes Chrome install Work Rada
 - **WHEN** the user declines the elevation prompt
 - **THEN** the script says that administrator rights are needed and prints the policy entry to give to IT
 
-### Requirement: Remove with the same script
-`install.ps1 -Uninstall` SHALL remove the policy entry it added, and after Chrome restarts the extension SHALL be gone.
+### Requirement: Remove with a script
+`uninstall.ps1`, and `install.ps1 -Uninstall`, SHALL remove the policy entry it added, and after Chrome restarts the extension SHALL be gone.
 
 #### Scenario: Uninstall
-- **WHEN** the user runs `install.ps1 -Uninstall` and restarts Chrome
+- **WHEN** the user runs `uninstall.ps1` (kept next to `install.ps1`) and restarts Chrome
 - **THEN** Work Radar is no longer installed
 
 ### Requirement: Update without user action
