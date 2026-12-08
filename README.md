@@ -21,16 +21,12 @@ A count per section, with a shortcut to the dashboard.
 
 ## Install
 
-Chrome installs Work Radar and keeps it up to date by itself. Once per machine, download `install.ps1` from this
-repository and run:
-
-```
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-```
+Chrome installs Work Radar and keeps it up to date by itself. Once per machine, download this repository as a ZIP
+(Code, then Download ZIP), unpack it and double-click `INSTALL.bat`.
 
 Accept the administrator prompt if it appears, then quit Chrome completely and open it again; the extension shows up
-within about 30 seconds. To remove it, run `uninstall.ps1` from the same folder (or `install.ps1 -Uninstall`).
-New versions arrive without any action. Saved tokens do not carry over from an unpacked copy, so enter them once in the settings page.
+within about 30 seconds. To remove it, double-click `UNINSTALL.bat`. New versions arrive without any action. Saved
+tokens do not carry over from an unpacked copy, so enter them once in the settings page.
 
 ## Build
 

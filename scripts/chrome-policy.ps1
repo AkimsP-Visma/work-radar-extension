@@ -6,7 +6,8 @@
 # Per-user HKCU is tried first. Where it is locked by group policy the script relaunches
 # elevated and writes the machine-wide HKLM key instead.
 #
-# Usage:  powershell -ExecutionPolicy Bypass -File .\install.ps1 [-Uninstall]
+# Usage:  INSTALL.bat or UNINSTALL.bat in the repository root, or
+#         powershell -ExecutionPolicy Bypass -File .\scripts\chrome-policy.ps1 [-Uninstall]
 # Afterwards quit Chrome completely and open it again.
 
 param([switch] $Uninstall)
