@@ -28,7 +28,7 @@ Accept the administrator prompt if it appears, then quit Chrome completely and o
 within about 30 seconds. To remove it, double-click `UNINSTALL.bat`. New versions arrive without any action. Saved
 tokens do not carry over from an unpacked copy, so enter them once in the settings page.
 
-## Build
+## Build (for development)
 
 ```
 npm install
