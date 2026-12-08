@@ -21,9 +21,9 @@ A count per section, with a shortcut to the dashboard.
 
 ## Install
 
-1. Download this repository as a ZIP (Code, then Download ZIP), then unpack it
-   or
-   Clone repository in some folder
+1. Download this repository as a ZIP (Code, then Download ZIP), then unpack it  
+   OR  
+   Clone repository in some folder 
 2. Double-click `INSTALL.bat`.
 3. Accept the administrator prompt if it appears
 4. Quit Chrome completely and open it again
