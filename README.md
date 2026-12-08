@@ -21,12 +21,20 @@ A count per section, with a shortcut to the dashboard.
 
 ## Install
 
-Chrome installs Work Radar and keeps it up to date by itself. Once per machine, download this repository as a ZIP
-(Code, then Download ZIP), unpack it and double-click `INSTALL.bat`.
+1. Download this repository as a ZIP (Code, then Download ZIP), then unpack it
+   or
+   Clone repository in some folder
+2. Double-click `INSTALL.bat`.
+3. Accept the administrator prompt if it appears
+4. Quit Chrome completely and open it again
+5. The extension should show up within about 30 seconds.
+6. Enter Jira and Github tokens in the settings page.
 
-Accept the administrator prompt if it appears, then quit Chrome completely and open it again; the extension shows up
-within about 30 seconds. To remove it, double-click `UNINSTALL.bat`. New versions arrive without any action. Saved
-tokens do not carry over from an unpacked copy, so enter them once in the settings page.
+Chrome installs Work Radar and keeps it up to date by itself, new versions arrive without any action. 
+
+## Uninstall
+
+To remove extension, double-click `UNINSTALL.bat`.
 
 ## Build (for development)
 
