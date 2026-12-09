@@ -28,15 +28,19 @@ The repository SHALL provide `INSTALL.bat`, which a user starts with a double-cl
 - **THEN** Work Radar is no longer installed
 
 ### Requirement: Update without user action
-Every merge to the default branch SHALL publish a new signed package and an update feed, and Chrome SHALL install the new version by itself. A merge whose version was already released SHALL fail instead of publishing.
+Every merge to the default branch that changes the built extension SHALL publish a new signed package and an update feed, and Chrome SHALL install the new version by itself. Each published package SHALL have a version higher than every earlier one, whether or not the version in `package.json` was changed. A merge that changes only files outside the extension (documentation, specs, tests, workflow files, installer scripts) SHALL NOT start a release.
 
-#### Scenario: New version merged
-- **WHEN** a change with a higher version number is merged to `main`
-- **THEN** a release with the package is created and the update feed announces that version
+#### Scenario: Extension change merged
+- **WHEN** a change to the extension's source is merged to `main`
+- **THEN** a release with the package is created and the update feed announces a version higher than the previous one
 
-#### Scenario: Version not bumped
-- **WHEN** a change is merged to `main` with a version that already has a release
-- **THEN** the release workflow fails and the feed is unchanged
+#### Scenario: Version in package.json not changed
+- **WHEN** two such changes are merged with the same version in `package.json`
+- **THEN** both are released and the second one's version is higher than the first one's
+
+#### Scenario: Documentation-only merge
+- **WHEN** a change that touches only documentation is merged to `main`
+- **THEN** no release workflow run starts and the feed is unchanged
 
 ### Requirement: Keep one extension identity
 The package SHALL always be signed with the same key, and the build SHALL fail when the key does not give the extension id that `scripts/chrome-policy.ps1` pins.

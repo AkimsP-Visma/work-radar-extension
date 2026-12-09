@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Packs dist/ into a signed CRX and writes the files GitHub Pages serves to Chrome:
 // pages/work-radar.crx, pages/updates.xml and a small index page.
-// Needs CRX_PRIVATE_KEY (the PEM private key) in the environment.
+// Needs CRX_PRIVATE_KEY (the PEM private key) and BUILD_NUMBER in the environment.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ChromeExtension from 'crx';
+import { releaseVersion, stampManifest } from './manifest-version.mjs';
 import { buildUpdatesXml, extensionIdFromPrivateKey } from './crx-release.mjs';
 
 // The installer scripts pin this id in the Chrome policy. A different key would publish an
@@ -29,7 +30,9 @@ if (extensionId !== EXPECTED_EXTENSION_ID) {
   process.exit(1);
 }
 
-const { version } = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
+const { version: baseVersion } = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
+const version = releaseVersion(baseVersion, process.env.BUILD_NUMBER);
+stampManifest(join(repositoryRoot, 'dist', 'manifest.json'), { version });
 
 const extension = new ChromeExtension({ privateKey: Buffer.from(privateKeyPem, 'utf8') });
 await extension.load(join(repositoryRoot, 'dist'));

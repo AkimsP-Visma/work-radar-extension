@@ -15,10 +15,15 @@ working after the plugin is removed.
 
 ## Working rules
 
-- **Always bump the version** with every change. Chrome shows the version on its extension card, so
-  it is how the user checks that the right build is loaded. Run
-  `npm version <next> --no-git-tag-version` (updates `package.json` and `package-lock.json`), set
-  the same version in `public/manifest.json`, then rebuild with `npm run build`.
+- **Check the build on Chrome's extension card.** `npm run build` stamps `dist/manifest.json` with the
+  `package.json` version and the build time in `version_name` (like `0.5.3-20261208T1552`), so reload
+  the extension and compare that time to know which build is loaded. The release workflow adds the
+  run number as a fourth version part, so a forgotten bump never fails a release.
+- **Bump the version only for a user-visible feature or fix.** Run
+  `npm version <next> --no-git-tag-version` (updates `package.json` and `package-lock.json`).
+  `public/manifest.json` has no version of its own; the build copies it from `package.json`.
+- **The release workflow's `paths` list is the set of files that reach Chrome.** When the build starts
+  reading a new file or folder, add it there, or merges that change only it will not release.
 - **Rerender the README screenshots when the dashboard or popup look changes.** Run `npm run screenshots` and
   commit the new `docs/screenshots/*.png`. Do it only when something those two pages show changes (layout, text,
   chips, a new section or button); the settings page, the background worker and non-visual changes need nothing, as
