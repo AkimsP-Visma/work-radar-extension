@@ -52,7 +52,7 @@ export interface WorkflowRunStatus {
   ref: WorkflowRef;
   name: string;
   state: WorkflowState;
-  // The workflow's own page, and its latest run (none when it has never run).
+  // The page listing the workflow's runs, and its latest run (none when it has never run).
   url: string;
   runUrl: string | null;
   // When the run started while it is queued or running, when it ended otherwise; none without a run.

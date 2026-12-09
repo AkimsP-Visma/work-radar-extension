@@ -15,6 +15,10 @@ export const parseWorkflowUrl = (text: string): WorkflowRef | null => {
   return match ? { owner: match[1], repo: match[2], file: match[3] } : null;
 };
 
+// The api's html_url for a workflow is the workflow file; the page that lists its runs is built here.
+export const workflowRunsUrl = ({ owner, repo, file }: WorkflowRef): string =>
+  `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(file)}`;
+
 // GitHub ignores letter case in owners and repositories, so two spellings are one workflow.
 export const workflowKey = ({ owner, repo, file }: WorkflowRef): string => `${owner}/${repo}/${file}`.toLowerCase();
 

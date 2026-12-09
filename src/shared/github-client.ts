@@ -1,7 +1,7 @@
 import { mapPullRequestNodes, type PullRequestNode } from './github-mapper.ts';
 import { countPullRequests, type PullRequestCounts, type PullRequestStateNode } from './pull-request-counts.ts';
 import type { GithubItem, WorkflowRunStatus } from './types.ts';
-import type { WorkflowRef } from './workflow-ref.ts';
+import { workflowRunsUrl, type WorkflowRef } from './workflow-ref.ts';
 import { workflowStateOf } from './workflow-state.ts';
 
 const GRAPHQL_URL = 'https://api.github.com/graphql';
@@ -78,7 +78,6 @@ const readGraphqlData = async <Data>(response: Response): Promise<Data> => {
 
 interface WorkflowResponse {
   name: string;
-  html_url: string;
 }
 
 interface WorkflowRunsResponse {
@@ -168,14 +167,14 @@ export const createGithubClient = ({
     ]);
     const query = `per_page=1&exclude_pull_requests=true&branch=${encodeURIComponent(repository.default_branch)}`;
     const [latestRun] = (await getRest<WorkflowRunsResponse>(`${workflowPath}/runs?${query}`)).workflow_runs;
-    if (!latestRun) return { ref, name: workflow.name, state: 'none', url: workflow.html_url, runUrl: null, eventAt: null };
+    if (!latestRun) return { ref, name: workflow.name, state: 'none', url: workflowRunsUrl(ref), runUrl: null, eventAt: null };
     const state = workflowStateOf(latestRun.status, latestRun.conclusion);
     const isUnfinished = state === 'running' || state === 'queued';
     return {
       ref,
       name: workflow.name,
       state,
-      url: workflow.html_url,
+      url: workflowRunsUrl(ref),
       runUrl: latestRun.html_url,
       eventAt: isUnfinished ? (latestRun.run_started_at ?? latestRun.created_at) : latestRun.updated_at,
     };

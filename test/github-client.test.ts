@@ -164,7 +164,7 @@ test('reads the latest run of a workflow on the default branch', async () => {
         { status: 'completed', conclusion: 'failure', html_url: 'https://github.com/acme/widgets/actions/runs/9', run_started_at: '2026-12-07T08:40:00Z', updated_at: '2026-12-07T09:00:00Z' },
       ],
     }),
-    '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'https://github.com/acme/widgets/actions/workflows/cicd.yml' }),
+    '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'https://github.com/acme/widgets/blob/main/.github/workflows/cicd.yml' }),
     '/repos/acme/widgets': jsonResponse({ default_branch: 'develop' }),
   });
 
@@ -187,7 +187,7 @@ test('reads the latest run of a workflow on the default branch', async () => {
 test('a workflow that has never run shows no state and has no run to open', async () => {
   const { fetchFn } = routedFetch({
     '/repos/acme/widgets/actions/workflows/cicd.yml/runs': jsonResponse({ workflow_runs: [] }),
-    '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'https://github.com/acme/widgets/actions/workflows/cicd.yml' }),
+    '/repos/acme/widgets/actions/workflows/cicd.yml': jsonResponse({ name: 'CI/CD', html_url: 'https://github.com/acme/widgets/blob/main/.github/workflows/cicd.yml' }),
     '/repos/acme/widgets': jsonResponse({ default_branch: 'main' }),
   });
 

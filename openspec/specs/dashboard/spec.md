@@ -150,7 +150,7 @@ When a source failed, its column SHALL show the failure message, headed by the s
 - **THEN** the column shows its sections again
 
 ### Requirement: Show watched workflows below the pull requests
-The GitHub column SHALL end with a "GitHub Actions" section that shows its count and one row for each watched workflow: a chip with the state of the latest run, the repository name without its owner, the workflow name as a link to the workflow's page, and how long ago the latest run started or ended. A row with a latest run SHALL also have a "Latest run" link, shown only while the pointer is over the row or the link has keyboard focus.
+The GitHub column SHALL end with a "GitHub Actions" section that shows its count and one row for each watched workflow: a chip with the state of the latest run, the repository name without its owner, the workflow name as a link to the page listing the workflow's runs, and how long ago the latest run started or ended. A row with a latest run SHALL also have a "Latest run" link, shown only while the pointer is over the row or the link has keyboard focus.
 
 #### Scenario: Passing workflow
 - **WHEN** the latest run of `cicd.yml` in `Acme/Widgets` passed 2 hours ago and the workflow is named "CI/CD"
@@ -162,7 +162,7 @@ The GitHub column SHALL end with a "GitHub Actions" section that shows its count
 
 #### Scenario: Open the latest run
 - **WHEN** the user hovers a row whose workflow has a latest run and follows "Latest run"
-- **THEN** that run opens in a new tab, and the workflow name opens the workflow's page instead
+- **THEN** that run opens in a new tab, and the workflow name opens the page listing all the workflow's runs instead
 
 #### Scenario: Chip colors
 - **WHEN** the latest run passed, failed, is running or queued, or was cancelled, skipped or absent
