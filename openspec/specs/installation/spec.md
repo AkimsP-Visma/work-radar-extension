@@ -6,7 +6,7 @@ Defines how Work Radar is installed on a teammate's machine and how it receives 
 ## Requirements
 
 ### Requirement: Install with a double-click
-The repository SHALL provide `INSTALL.bat`, which a user starts with a double-click and which makes Chrome install Work Radar by itself. It SHALL try the per-user policy first and, when that is not writable, SHALL ask for administrator rights and write the machine-wide policy instead. Running it again SHALL NOT add a second entry.
+The repository SHALL provide `INSTALL.bat`, which a user starts with a double-click and which makes Chrome install Work Radar by itself and take every later version from the project's update feed. It SHALL try the per-user policy first and, when that is not writable, SHALL ask for administrator rights and write the machine-wide policy instead. Running it again SHALL NOT add a second entry.
 
 #### Scenario: First run without administrator rights
 - **WHEN** the user double-clicks `INSTALL.bat` and the per-user policy key is locked
@@ -16,12 +16,20 @@ The repository SHALL provide `INSTALL.bat`, which a user starts with a double-cl
 - **WHEN** the policy entry already exists and the user double-clicks `INSTALL.bat` again
 - **THEN** the script reports that it is already installed and the registry is unchanged
 
+#### Scenario: Run on an install that does not update
+- **WHEN** Work Radar was installed by an earlier `INSTALL.bat` that set only the install entry, and the user double-clicks the current `INSTALL.bat` and restarts Chrome
+- **THEN** Chrome updates the installed copy to the feed's version without uninstalling it, and the saved settings are kept
+
+#### Scenario: Other extension settings
+- **WHEN** Chrome's policy already holds settings for other extensions and the user runs `INSTALL.bat` or `UNINSTALL.bat`
+- **THEN** those settings are unchanged
+
 #### Scenario: Elevation refused
 - **WHEN** the user declines the elevation prompt
 - **THEN** the script says that administrator rights are needed and prints the policy entry to give to IT
 
 ### Requirement: Remove with a script
-`UNINSTALL.bat` SHALL remove the policy entry that `INSTALL.bat` added, and after Chrome restarts the extension SHALL be gone.
+`UNINSTALL.bat` SHALL remove the policy entries that `INSTALL.bat` added, and after Chrome restarts the extension SHALL be gone.
 
 #### Scenario: Uninstall
 - **WHEN** the user double-clicks `UNINSTALL.bat` and restarts Chrome
@@ -33,6 +41,10 @@ Every merge to the default branch that changes the built extension SHALL publish
 #### Scenario: Extension change merged
 - **WHEN** a change to the extension's source is merged to `main`
 - **THEN** a release with the package is created and the update feed announces a version higher than the previous one
+
+#### Scenario: Installed copy picks up a release
+- **WHEN** a release is published and Chrome next checks for extension updates
+- **THEN** the installed copy moves to the released version without the user doing anything
 
 #### Scenario: Version in package.json not changed
 - **WHEN** two such changes are merged with the same version in `package.json`

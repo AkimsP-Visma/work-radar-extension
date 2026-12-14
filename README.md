@@ -32,6 +32,8 @@ A count per section, with a shortcut to the dashboard.
 
 Chrome installs Work Radar and keeps it up to date by itself, new versions arrive without any action. 
 
+If your copy is stuck on version 0.5.0, double-click `INSTALL.bat` once more and restart Chrome. Copies installed before the fix never looked for updates; this fixes them in place and keeps your tokens.
+
 ## Uninstall
 
 To remove extension, double-click `UNINSTALL.bat`.

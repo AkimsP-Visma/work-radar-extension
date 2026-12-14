@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildUpdatesXml, extensionIdFromPrivateKey } from '../scripts/crx-release.mjs';
+import { buildUpdatesXml, extensionIdFromPrivateKey, releaseManifestFields } from '../scripts/crx-release.mjs';
 
 const privateKeyPem = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -33,4 +34,10 @@ test('updates.xml tells Chrome the newest version and where to download it', () 
   assert.match(xml, /appid="abcdefghijklmnopabcdefghijklmnop"/);
   assert.match(xml, /codebase="https:\/\/example\.github\.io\/repo\/work-radar\.crx"/);
   assert.match(xml, /version="1\.2\.3"/);
+});
+
+test('the released manifest updates from the feed the install policy points at', () => {
+  const policyScript = readFileSync(new URL('../scripts/chrome-policy.ps1', import.meta.url), 'utf8');
+  const pinnedFeedUrl = policyScript.match(/\$UpdatesUrl\s*=\s*'([^']+)'/)?.[1];
+  assert.deepEqual(releaseManifestFields('1.2.3.4'), { version: '1.2.3.4', update_url: pinnedFeedUrl });
 });

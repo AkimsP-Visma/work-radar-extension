@@ -7,13 +7,18 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ChromeExtension from 'crx';
 import { releaseVersion, stampManifest } from './manifest-version.mjs';
-import { buildUpdatesXml, extensionIdFromPrivateKey } from './crx-release.mjs';
+import {
+  CRX_FILE_NAME,
+  CRX_URL,
+  UPDATES_FILE_NAME,
+  buildUpdatesXml,
+  extensionIdFromPrivateKey,
+  releaseManifestFields,
+} from './crx-release.mjs';
 
 // The installer scripts pin this id in the Chrome policy. A different key would publish an
 // extension nobody can update to, so a mismatch stops the build.
 const EXPECTED_EXTENSION_ID = 'hjhmehpmjmfcnbofhmnnnhejchcijdbn';
-const PAGES_BASE_URL = 'https://akimsp-visma.github.io/work-radar-extension';
-const CRX_FILE_NAME = 'work-radar.crx';
 
 const repositoryRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const outputDirectory = join(repositoryRoot, 'pages');
@@ -32,7 +37,7 @@ if (extensionId !== EXPECTED_EXTENSION_ID) {
 
 const { version: baseVersion } = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
 const version = releaseVersion(baseVersion, process.env.BUILD_NUMBER);
-stampManifest(join(repositoryRoot, 'dist', 'manifest.json'), { version });
+stampManifest(join(repositoryRoot, 'dist', 'manifest.json'), releaseManifestFields(version));
 
 const extension = new ChromeExtension({ privateKey: Buffer.from(privateKeyPem, 'utf8') });
 await extension.load(join(repositoryRoot, 'dist'));
@@ -41,8 +46,8 @@ const crxBuffer = await extension.pack();
 mkdirSync(outputDirectory, { recursive: true });
 writeFileSync(join(outputDirectory, CRX_FILE_NAME), crxBuffer);
 writeFileSync(
-  join(outputDirectory, 'updates.xml'),
-  buildUpdatesXml({ extensionId, crxUrl: `${PAGES_BASE_URL}/${CRX_FILE_NAME}`, version }),
+  join(outputDirectory, UPDATES_FILE_NAME),
+  buildUpdatesXml({ extensionId, crxUrl: CRX_URL, version }),
 );
 writeFileSync(
   join(outputDirectory, 'index.html'),
