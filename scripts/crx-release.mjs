@@ -2,6 +2,12 @@ import { createHash, createPublicKey } from 'node:crypto';
 
 const ID_LENGTH = 32;
 const ID_ALPHABET_START = 'a'.charCodeAt(0);
+const PAGES_BASE_URL = 'https://akimsp-visma.github.io/work-radar-extension';
+
+export const CRX_FILE_NAME = 'work-radar.crx';
+export const UPDATES_FILE_NAME = 'updates.xml';
+export const CRX_URL = `${PAGES_BASE_URL}/${CRX_FILE_NAME}`;
+const UPDATES_URL = `${PAGES_BASE_URL}/${UPDATES_FILE_NAME}`;
 
 // Chrome derives the extension id from the public key: the first 128 bits of its SHA-256,
 // written with the letters a-p instead of the hex digits 0-f.
@@ -19,4 +25,10 @@ export function buildUpdatesXml({ extensionId, crxUrl, version }) {
   </app>
 </gupdate>
 `;
+}
+
+// Chrome uses the policy's feed only for the first install and the manifest's update_url for every
+// update after it. Without update_url it asks the Chrome Web Store, which does not know this id.
+export function releaseManifestFields(version) {
+  return { version, update_url: UPDATES_URL };
 }
