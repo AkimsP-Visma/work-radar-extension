@@ -3,11 +3,16 @@
   import { requestRefresh } from '../shared/messages.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
   import SetupNotice from '../shared/SetupNotice.svelte';
+  import SourceIcon from '../shared/SourceIcon.svelte';
   import VersionLabel from '../shared/VersionLabel.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
 
-  // Jira section titles already start with "Jira:"; the dashboard needs no prefix because its columns name the source.
-  const GITHUB_TITLE_PREFIX = 'GH: ';
+  // Jira section titles start with "Jira:"; the popup shows the Jira icon instead.
+  const JIRA_TITLE_PREFIX = 'Jira: ';
+  const popupTitle = (title: string) => {
+    const withoutPrefix = title.replace(JIRA_TITLE_PREFIX, '');
+    return withoutPrefix.charAt(0).toUpperCase() + withoutPrefix.slice(1);
+  };
   const DASHBOARD_PATH = 'src/dashboard/dashboard.html';
 
   const snapshotState = createSnapshotState();
@@ -35,7 +40,10 @@
       {#each SECTION_DEFINITIONS as { key, source, title, isHiddenWhenEmpty } (key)}
         {@const count = snapshotState.current.sections[key]?.length ?? 0}
         {#if count > 0 || !isHiddenWhenEmpty}
-          <li><span>{source === 'github' ? GITHUB_TITLE_PREFIX : ''}{title}</span> <strong>{count}</strong></li>
+          <li>
+            <span class="label"><SourceIcon {source} />{popupTitle(title)}</span>
+            <strong>{count}</strong>
+          </li>
         {/if}
       {/each}
     </ul>
@@ -74,6 +82,11 @@
     justify-content: space-between;
     padding: 4px 0;
     border-bottom: 1px solid var(--border);
+  }
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .actions {
     display: flex;
