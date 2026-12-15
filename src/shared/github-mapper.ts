@@ -1,7 +1,9 @@
-import type { CheckState, GithubItem, Label, ReviewDecision } from './types.ts';
+import { deriveReviewStatus, type OpinionatedReviewState } from './review-status.ts';
+import type { CheckState, GithubItem, Label } from './types.ts';
 
 const PULL_REQUEST_TYPENAME = 'PullRequest';
 const DELETED_ACCOUNT_LOGIN = 'ghost';
+const CONFLICTING = 'CONFLICTING';
 const HEX_COLOR_PATTERN = /^[0-9a-f]{6}$/i;
 
 export interface PullRequestNode {
@@ -12,7 +14,9 @@ export interface PullRequestNode {
   isDraft: boolean;
   createdAt: string;
   updatedAt: string;
-  reviewDecision: ReviewDecision | null;
+  mergeable: string;
+  reviewRequests: { totalCount: number };
+  latestOpinionatedReviews: { nodes: { state: OpinionatedReviewState }[] };
   author: { login: string } | null;
   repository: { nameWithOwner: string };
   labels: { nodes: { name: string; color: string }[] };
@@ -37,7 +41,11 @@ const mapPullRequestNode = (node: PullRequestNode): GithubItem => ({
   number: node.number,
   labels: node.labels.nodes.map(mapLabel),
   isDraft: node.isDraft,
-  reviewDecision: node.reviewDecision ?? null,
+  reviewStatus: deriveReviewStatus(
+    node.reviewRequests?.totalCount ?? 0,
+    (node.latestOpinionatedReviews?.nodes ?? []).map((review) => review.state),
+  ),
+  hasConflicts: node.mergeable === CONFLICTING,
   checkState: readCheckState(node),
   author: node.author?.login ?? DELETED_ACCOUNT_LOGIN,
   createdAt: node.createdAt,

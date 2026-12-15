@@ -33,15 +33,27 @@ The dashboard SHALL show the sections "Awaiting my review", "My open pull reques
 - **THEN** "Assigned to me" is listed between "My open pull requests" and "GitHub Actions"
 
 ### Requirement: Describe a pull request on its card
-A pull request card SHALL show the title as a link that opens the pull request in a new tab, the repository and number, the author, the time since it was opened, and chips for draft status, review decision, check state and labels.
+A pull request card SHALL show the title as a link that opens the pull request in a new tab, the repository and number, the author, the time since it was opened, and chips for draft status and labels. Its review status, check state and merge conflicts SHALL be shown as icon-and-text indicators in a column on the right of the card, apart from the chips.
 
-#### Scenario: Review decision chip
-- **WHEN** a pull request is approved, has changes requested or still needs review
-- **THEN** the chip reads "Approved" in green, "Changes requested" in red or "Review required" in amber
+#### Scenario: Review status indicator
+- **WHEN** a pull request is approved, has changes requested or has a review pending
+- **THEN** the indicator reads "Approved" with a check icon in green, "Changes requested" with a cross icon in red or "Review pending" with a clock icon in amber
 
-#### Scenario: Check state chip
+#### Scenario: No review status
+- **WHEN** a pull request has no review status
+- **THEN** no review indicator is shown
+
+#### Scenario: Check state indicator
 - **WHEN** the latest checks passed, failed or errored, are running or are expected
-- **THEN** the chip reads "Checks passed" in green, "Checks failed" or "Checks errored" in red, "Checks running" or "Checks expected" in amber
+- **THEN** the indicator reads "Checks passed" with a check icon in green, "Checks failed" or "Checks errored" with a cross icon in red, "Checks running" or "Checks expected" with a clock icon in amber
+
+#### Scenario: Merge conflicts indicator
+- **WHEN** a pull request has merge conflicts
+- **THEN** a red "Merge conflicts" indicator with a warning icon is shown below the review and check indicators
+
+#### Scenario: No merge conflicts
+- **WHEN** a pull request has no merge conflicts or GitHub has not yet worked out whether it has
+- **THEN** no merge conflicts indicator is shown
 
 #### Scenario: Draft
 - **WHEN** a pull request is a draft
@@ -53,6 +65,14 @@ A Jira card SHALL show the summary as a link that opens the issue in a new tab, 
 #### Scenario: No priority
 - **WHEN** an issue has no priority
 - **THEN** no priority chip is shown
+
+#### Scenario: Flagged issue
+- **WHEN** an issue is flagged in Jira
+- **THEN** its card has a #8f5e13 background and an orange "Flagged" indicator with a flag icon on the right
+
+#### Scenario: Issue that is not flagged
+- **WHEN** an issue is not flagged
+- **THEN** its card has the normal background and no flag indicator
 
 ### Requirement: Group Jira issues by status
 Each Jira section SHALL group its issues under a heading that shows the status and the number of issues in it. Issues SHALL keep their incoming order inside a group, status names SHALL be matched ignoring letter case, and a status without issues SHALL NOT be shown.

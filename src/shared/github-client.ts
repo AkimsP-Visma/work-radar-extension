@@ -20,7 +20,9 @@ const PULL_REQUEST_QUERY = `
     isDraft
     createdAt
     updatedAt
-    reviewDecision
+    mergeable
+    reviewRequests { totalCount }
+    latestOpinionatedReviews(first: 50) { nodes { state } }
     author { login }
     repository { nameWithOwner }
     labels(first: 10) { nodes { name color } }

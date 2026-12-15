@@ -10,7 +10,9 @@ const fullNode = {
   isDraft: false,
   createdAt: '2026-11-20T10:00:00Z',
   updatedAt: '2026-11-23T08:00:00Z',
-  reviewDecision: 'CHANGES_REQUESTED',
+  mergeable: 'CONFLICTING',
+  reviewRequests: { totalCount: 0 },
+  latestOpinionatedReviews: { nodes: [{ state: 'CHANGES_REQUESTED' }, { state: 'APPROVED' }] },
   author: { login: 'octocat' },
   repository: { nameWithOwner: 'acme/widgets' },
   labels: { nodes: [{ name: 'bug', color: 'd73a4a' }, { name: 'urgent', color: 'E99695' }] },
@@ -32,7 +34,8 @@ test('maps a full pull request node into a work item', () => {
       { name: 'urgent', color: '#e99695' },
     ],
     isDraft: false,
-    reviewDecision: 'CHANGES_REQUESTED',
+    reviewStatus: 'CHANGES_REQUESTED',
+    hasConflicts: true,
     checkState: 'FAILURE',
     author: 'octocat',
     createdAt: '2026-11-20T10:00:00Z',
@@ -40,12 +43,18 @@ test('maps a full pull request node into a work item', () => {
   });
 });
 
-test('uses null for review decision and check state when GitHub has none', () => {
-  const node = { ...fullNode, reviewDecision: null, commits: { nodes: [] } };
+test('uses null for review status and check state when there is nothing to show', () => {
+  const node = {
+    ...fullNode,
+    mergeable: 'MERGEABLE',
+    latestOpinionatedReviews: { nodes: [] },
+    commits: { nodes: [] },
+  };
 
   const [item] = mapPullRequestNodes([node]);
 
-  assert.equal(item.reviewDecision, null);
+  assert.equal(item.reviewStatus, null);
+  assert.equal(item.hasConflicts, false);
   assert.equal(item.checkState, null);
 });
 

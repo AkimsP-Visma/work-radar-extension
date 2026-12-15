@@ -6,6 +6,8 @@ const SEARCH_PATH = '/rest/api/2/search/jql';
 const SEARCH_FIELDS = 'summary,status,priority,issuetype,labels,updated';
 const MAXIMUM_ISSUES = 100;
 const CURRENT_USER_PATH = '/rest/api/2/myself';
+const FIELDS_PATH = '/rest/api/2/field';
+const FLAGGED_FIELD_NAME = 'flagged';
 
 // The browser would add the user's Jira sign-in cookies, and Jira then lets a request through even when its
 // API token is wrong. Without cookies, only the token can authenticate.
@@ -65,15 +67,38 @@ const refusalReason = async (response: Response): Promise<string> => {
 export const createJiraClient = ({ baseUrl, email, token, fetchFn = fetch }: JiraCredentials): JiraClient => {
   const authorization = `Basic ${btoa(`${email}:${token}`)}`;
 
+  // The Flagged field has a different id on every Jira site, so it is found by name, once per client.
+  const findFlaggedFieldId = async (): Promise<string | null> => {
+    const response = await fetchFn(`${withoutTrailingSlash(baseUrl)}${FIELDS_PATH}`, {
+      method: 'GET',
+      ...TOKEN_ONLY,
+      headers: { Authorization: authorization, Accept: 'application/json' },
+    });
+    const fields = await readJson<{ id: string; name: string }[]>(response);
+    return fields.find((field) => field.name.toLowerCase() === FLAGGED_FIELD_NAME)?.id ?? null;
+  };
+
+  let flaggedFieldIdLookup: Promise<string | null> | undefined;
+  // A failed lookup only hides the flag: the issues themselves must still load.
+  const getFlaggedFieldId = (): Promise<string | null> => {
+    flaggedFieldIdLookup ??= findFlaggedFieldId().catch((error: unknown) => {
+      console.warn('Work Radar could not look up the Jira Flagged field; flags are not shown.', error);
+      return null;
+    });
+    return flaggedFieldIdLookup;
+  };
+
   const searchIssues = async (jql: string): Promise<JiraItem[]> => {
-    const query = new URLSearchParams({ jql, fields: SEARCH_FIELDS, maxResults: String(MAXIMUM_ISSUES) });
+    const flaggedFieldId = await getFlaggedFieldId();
+    const fields = flaggedFieldId ? `${SEARCH_FIELDS},${flaggedFieldId}` : SEARCH_FIELDS;
+    const query = new URLSearchParams({ jql, fields, maxResults: String(MAXIMUM_ISSUES) });
     const response = await fetchFn(`${withoutTrailingSlash(baseUrl)}${SEARCH_PATH}?${query}`, {
       method: 'GET',
       ...TOKEN_ONLY,
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
     const body = await readJson<{ issues: JiraIssuePayload[] }>(response);
-    return mapJiraIssues(body.issues, baseUrl);
+    return mapJiraIssues(body.issues, baseUrl, flaggedFieldId);
   };
 
   const transitionsUrl = (issueKey: string): string =>
