@@ -1,11 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { versionLabel } from '../src/shared/version-label.ts';
+import { releaseNotesUrl, versionLabel } from '../src/shared/version-label.ts';
 
-test('shows the build stamp when the manifest has one', () => {
-  assert.equal(versionLabel({ version: '0.6.0', version_name: '0.6.0-20261215T1552' }), 'v0.6.0-20261215T1552');
+const RELEASES = 'https://github.com/AkimsP-Visma/work-radar-extension/releases';
+
+test('labels the version with a leading v', () => {
+  assert.equal(versionLabel('0.6.0.11'), 'v0.6.0.11');
 });
 
-test('falls back to the plain version without a build stamp', () => {
-  assert.equal(versionLabel({ version: '0.6.0.12' }), 'v0.6.0.12');
+test('links a released build to the notes of its own release', () => {
+  assert.equal(releaseNotesUrl('0.6.0.11'), `${RELEASES}/tag/v0.6.0.11`);
+});
+
+test('links a local build, which has no release, to the list of releases', () => {
+  assert.equal(releaseNotesUrl('0.6.0'), RELEASES);
 });
