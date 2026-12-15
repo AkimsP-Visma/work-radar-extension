@@ -3,6 +3,7 @@
   import { requestRefresh } from '../shared/messages.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
   import SetupNotice from '../shared/SetupNotice.svelte';
+  import VersionLabel from '../shared/VersionLabel.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
 
   // Jira section titles already start with "Jira:"; the dashboard needs no prefix because its columns name the source.
@@ -50,6 +51,8 @@
     <button onclick={refresh} disabled={isRefreshing}>{isRefreshing ? 'Refreshing...' : 'Refresh'}</button>
     <button onclick={openSettings}>Settings</button>
   </div>
+
+  <VersionLabel />
 </main>
 
 <style>

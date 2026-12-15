@@ -224,3 +224,10 @@ The dashboard SHALL show a newly stored snapshot without the user reloading the 
 #### Scenario: Background refresh
 - **WHEN** a background refresh stores a new snapshot while the dashboard is open
 - **THEN** the sections update in place
+
+### Requirement: Show the extension version
+The dashboard SHALL show the installed version of the extension, in muted text at the bottom of the page. The version SHALL include the build time when the build has one.
+
+#### Scenario: Version shown
+- **WHEN** the dashboard is open
+- **THEN** the bottom of the page reads the version, such as "v0.6.0-20261215T1552", in muted text

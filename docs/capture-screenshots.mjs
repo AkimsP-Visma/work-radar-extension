@@ -21,7 +21,7 @@ const SETTLE_MILLISECONDS = 4000;
 const SCREENSHOTS = [
   { page: 'dashboard', width: 1480, height: 830 },
   // The popup is 320px wide plus its 16px side padding.
-  { page: 'popup', width: 352, height: 235 },
+  { page: 'popup', width: 352, height: 275 },
 ];
 
 const BROWSER_CANDIDATES = [

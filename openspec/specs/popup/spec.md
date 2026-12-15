@@ -37,3 +37,10 @@ The popup SHALL show a newly stored snapshot while it stays open.
 #### Scenario: Refresh pressed
 - **WHEN** the user presses Refresh
 - **THEN** the counts update when the refresh completes
+
+### Requirement: Show the extension version
+The popup SHALL show the installed version of the extension, in muted text below the buttons. The version SHALL include the build time when the build has one.
+
+#### Scenario: Version shown
+- **WHEN** the popup is open
+- **THEN** the bottom of the popup reads the version, such as "v0.6.0-20261215T1552", in muted text

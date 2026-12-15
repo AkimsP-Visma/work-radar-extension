@@ -1,3 +1,5 @@
+import packageJson from '../../package.json' with { type: 'json' };
+
 // Just enough of the extension API for the real pages to run in an ordinary tab.
 type StorageItems = Record<string, unknown>;
 type StorageKeys = string | string[] | StorageItems | null;
@@ -27,6 +29,7 @@ export const installChromeStub = (): void => {
       storage: { local, onChanged: { addListener: () => {} } },
       runtime: {
         sendMessage: async () => ({ isRefreshed: true }),
+        getManifest: () => ({ version: packageJson.version }),
         getURL: (path: string) => path,
         openOptionsPage: () => {},
       },

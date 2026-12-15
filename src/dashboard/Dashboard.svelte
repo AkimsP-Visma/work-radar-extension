@@ -5,6 +5,7 @@
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
   import RadarBackdrop from '../shared/RadarBackdrop.svelte';
   import SetupNotice from '../shared/SetupNotice.svelte';
+  import VersionLabel from '../shared/VersionLabel.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
   import type { SourceName } from '../shared/types.ts';
   import { createWorkflowListState } from '../shared/workflow-list-state.svelte.ts';
@@ -84,6 +85,8 @@
   {:else}
     <p class="muted">Nothing loaded yet.</p>
   {/if}
+
+  <VersionLabel />
 </main>
 
 <style>
