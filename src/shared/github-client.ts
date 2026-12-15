@@ -26,18 +26,21 @@ const PULL_REQUEST_QUERY = `
     labels(first: 10) { nodes { name color } }
     commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
   }
-  query($reviewRequestedSearch: String!, $authoredSearch: String!) {
+  query($reviewRequestedSearch: String!, $authoredSearch: String!, $assignedSearch: String!) {
     reviewRequested: search(query: $reviewRequestedSearch, type: ISSUE, first: ${SEARCH_RESULT_LIMIT}) {
       nodes { ...PullRequestFields }
     }
     authored: search(query: $authoredSearch, type: ISSUE, first: ${SEARCH_RESULT_LIMIT}) {
       nodes { ...PullRequestFields }
     }
+    assigned: search(query: $assignedSearch, type: ISSUE, first: ${SEARCH_RESULT_LIMIT}) {
+      nodes { ...PullRequestFields }
+    }
   }
 `;
 
 export interface GithubClient {
-  fetchPullRequests(): Promise<{ reviewRequested: GithubItem[]; authored: GithubItem[] }>;
+  fetchPullRequests(): Promise<{ reviewRequested: GithubItem[]; authored: GithubItem[]; assigned: GithubItem[] }>;
   fetchPullRequestCounts(issueKeys: string[]): Promise<Record<string, PullRequestCounts>>;
   fetchWorkflowStatus(ref: WorkflowRef): Promise<WorkflowRunStatus>;
   verifyAccount(): Promise<string>;
@@ -112,13 +115,15 @@ export const createGithubClient = ({
         variables: {
           reviewRequestedSearch: `${OPEN_PULL_REQUESTS} review-requested:@me`,
           authoredSearch: `${OPEN_PULL_REQUESTS} author:@me`,
+          assignedSearch: `${OPEN_PULL_REQUESTS} assignee:@me`,
         },
       }),
     });
-    const data = await readGraphqlData<Record<'reviewRequested' | 'authored', { nodes: PullRequestNode[] }>>(response);
+    const data = await readGraphqlData<Record<'reviewRequested' | 'authored' | 'assigned', { nodes: PullRequestNode[] }>>(response);
     return {
       reviewRequested: mapPullRequestNodes(data.reviewRequested.nodes),
       authored: mapPullRequestNodes(data.authored.nodes),
+      assigned: mapPullRequestNodes(data.assigned.nodes),
     };
   };
 

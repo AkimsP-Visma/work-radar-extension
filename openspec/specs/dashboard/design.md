@@ -5,6 +5,7 @@ The dashboard is a page of the extension built from small components: a page tha
 
 ## Decisions
 - **The two columns come from a CSS grid with automatic columns.** Each column needs at least 560 px, so two fit side by side on a wide screen and one stacks under the other on a narrow one, with no script measuring the window.
+- **A section can declare that it is hidden while empty.** "Assigned to me" and "Jira: my filter" are often empty (the filter is optional), so an empty block would only take room. The flag sits in the same table that lists the sections, so the dashboard and the popup follow one rule. A snapshot stored before the section existed has no list for it and is treated as empty.
 - **Columns are grouped by source, not by importance.** The user asked for GitHub on one side and Jira on the other, so each section declares which source it belongs to.
 - **Label chips are a tint, not a copy of GitHub's chip.** A fixed light-on-dark or dark-on-light text color cannot stay readable on every GitHub color in both themes. A border and a faint background tint of the label color with the theme's own text color stays readable everywhere.
 - **Jira issues are grouped when rendered, from a flat list.** The stored snapshot keeps each Jira section as the list the query returned, so the order the user's own filter defines survives inside each group, and grouping can change without touching what is stored.

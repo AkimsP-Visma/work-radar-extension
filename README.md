@@ -7,7 +7,7 @@ GitHub Actions workflows you watch, and Jira issues.
 
 ![The Work Radar dashboard](docs/screenshots/dashboard.png)
 
-- **Awaiting my review** and **My open pull requests**, with review decision, check state and labels.
+- **Awaiting my review**, **My open pull requests** and **Assigned to me** (shown only when something is assigned), with review decision, check state and labels.
 - **GitHub Actions**: watch workflows by pasting their address behind the + button. Each row shows the state of the
   latest run on the default branch. The token needs read access to Actions on those repositories.
 - **Jira** issues assigned to you and a filter of your own, grouped by status. Statuses can be collapsed, and an

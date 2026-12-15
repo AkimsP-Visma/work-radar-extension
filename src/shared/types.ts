@@ -44,7 +44,7 @@ export type WorkItem = GithubItem | JiraItem;
 
 export type SourceName = 'github' | 'jira';
 
-export type SectionKey = 'reviewRequested' | 'authored' | 'jiraAssigned' | 'jiraFilter';
+export type SectionKey = 'reviewRequested' | 'authored' | 'assigned' | 'jiraAssigned' | 'jiraFilter';
 export type Sections = Record<SectionKey, WorkItem[]>;
 
 // The latest run of a watched workflow on its repository's default branch.
