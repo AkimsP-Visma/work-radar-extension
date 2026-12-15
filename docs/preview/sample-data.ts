@@ -89,7 +89,7 @@ const buildSnapshot = (): Snapshot => ({
       }),
     ],
     assigned: [
-      pullRequest(121, { title: 'Rewrite backend in Rust', author: 'Kārlis', createdAt: ago(DAY), reviewDecision: 'CHANGES_REQUESTED' }),
+      pullRequest(121, { title: '.NET is lowkey skibidi 🥀 rewrote whole backend in Rust +500 aura fr', author: 'Kārlis', createdAt: ago(DAY), reviewDecision: 'CHANGES_REQUESTED' }),
     ],
     jiraAssigned: [
       issue('NUMO-101', 'Open', { title: 'hidden', updatedAt: ago(9 * DAY) }),
