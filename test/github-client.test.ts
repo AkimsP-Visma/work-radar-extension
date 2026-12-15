@@ -102,8 +102,8 @@ test('counts the pull requests that mention each Jira key in one call', async ()
   const counts = await client.fetchPullRequestCounts(['ABC-1', 'ABC-2']);
 
   assert.deepEqual(counts, {
-    'ABC-1': { open: 1, draft: 0, merged: 1 },
-    'ABC-2': { open: 0, draft: 0, merged: 0 },
+    'ABC-1': { open: 1, draft: 0, merged: 1, approved: 0 },
+    'ABC-2': { open: 0, draft: 0, merged: 0, approved: 0 },
   });
   assert.equal(calls.length, 1);
   const { variables } = JSON.parse(calls[0].options.body);

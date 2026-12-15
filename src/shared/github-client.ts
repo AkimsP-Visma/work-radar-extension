@@ -52,14 +52,26 @@ export interface GithubClient {
 const KEYS_PER_REQUEST = 25;
 const PULL_REQUESTS_PER_KEY = 30;
 
+// Review and check state of each linked pull request, so an issue can be judged by how far they are.
+const COUNTED_PULL_REQUEST_FRAGMENT = `
+  fragment CountedPullRequestFields on PullRequest {
+    state
+    isDraft
+    mergeable
+    reviewRequests { totalCount }
+    latestOpinionatedReviews(first: 20) { nodes { state } }
+    commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+  }
+`;
+
 const countsQuery = (keyCount: number): string => {
   const variables = Array.from({ length: keyCount }, (_, index) => `$key${index}: String!`).join(', ');
   const searches = Array.from(
     { length: keyCount },
     (_, index) =>
-      `key${index}: search(query: $key${index}, type: ISSUE, first: ${PULL_REQUESTS_PER_KEY}) { nodes { ... on PullRequest { state isDraft } } }`,
+      `key${index}: search(query: $key${index}, type: ISSUE, first: ${PULL_REQUESTS_PER_KEY}) { nodes { ... on PullRequest { ...CountedPullRequestFields } } }`,
   ).join(' ');
-  return `query(${variables}) { ${searches} }`;
+  return `${COUNTED_PULL_REQUEST_FRAGMENT} query(${variables}) { ${searches} }`;
 };
 
 const chunk = <T>(values: T[], size: number): T[][] =>

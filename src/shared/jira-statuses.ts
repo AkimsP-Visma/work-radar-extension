@@ -63,3 +63,10 @@ export const groupByStatus = (items: WorkItem[]): StatusGroup[] => {
   // Array sort is stable, so statuses outside the workflow keep their order of appearance.
   return [...groupsByStatus.values()].sort((first, second) => rankOf(first.status) - rankOf(second.status));
 };
+
+// An unknown status is never before anything: its place in the workflow cannot be told.
+export const isStatusBefore = (status: string, boundary: string): boolean => {
+  const statusRank = workflowIndexByStatus.get(normalize(status));
+  const boundaryRank = workflowIndexByStatus.get(normalize(boundary));
+  return statusRank !== undefined && boundaryRank !== undefined && statusRank < boundaryRank;
+};

@@ -10,6 +10,8 @@
   --warn: #9a6700;
   --flagged: #f08c00;
   --flagged-background: #fdf0d5;
+  --ready: #0891b2;
+  --ready-glow: #67e8f9;
   color-scheme: light dark;
 }
 
@@ -26,6 +28,8 @@
     --warn: #d29922;
     --flagged: #7d520f;
     --flagged-background: #221f16;
+    --ready: #06b6d4;
+    --ready-glow: #a5f3fc;
   }
 }
 

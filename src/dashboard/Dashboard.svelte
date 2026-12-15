@@ -2,12 +2,13 @@
   import { createCollapsedState } from '../shared/collapsed-state.svelte.ts';
   import { formatAge } from '../shared/format-age.ts';
   import { requestRefresh } from '../shared/messages.ts';
+  import { pullRequestReadyReason } from '../shared/ready-to-move.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
   import RadarBackdrop from '../shared/RadarBackdrop.svelte';
   import SetupNotice from '../shared/SetupNotice.svelte';
   import VersionLabel from '../shared/VersionLabel.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
-  import type { SourceName } from '../shared/types.ts';
+  import type { SectionKey, SourceName } from '../shared/types.ts';
   import { createWorkflowListState } from '../shared/workflow-list-state.svelte.ts';
   import ItemCard from './ItemCard.svelte';
   import JiraStatusGroups from './JiraStatusGroups.svelte';
@@ -15,6 +16,8 @@
 
   const COLUMNS: SourceName[] = ['github', 'jira'];
   const COLUMN_TITLES: Record<SourceName, string> = { github: 'GitHub', jira: 'Jira' };
+  // A pull request awaiting my review waits on a review, not on a move of mine.
+  const READINESS_SECTIONS: SectionKey[] = ['authored', 'assigned'];
 
   const snapshotState = createSnapshotState();
   const collapsedState = createCollapsedState();
@@ -63,10 +66,14 @@
                     {items}
                     {collapsedState}
                     pullRequestCounts={snapshotState.current.pullRequestCounts}
+                    isReadinessShown={key === 'jiraAssigned'}
                   />
                 {:else}
                   {#each items as item (item.id)}
-                    <ItemCard {item} />
+                    <ItemCard
+                      {item}
+                      readyReason={READINESS_SECTIONS.includes(key) && item.source === 'github' ? pullRequestReadyReason(item) : null}
+                    />
                   {:else}
                     <p class="muted">Nothing here.</p>
                   {/each}

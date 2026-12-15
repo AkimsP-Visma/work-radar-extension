@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { createCollapsedState } from '../shared/collapsed-state.svelte.ts';
   import { groupByStatus, statusColor } from '../shared/jira-statuses.ts';
+  import { issueReadyReason } from '../shared/ready-to-move.ts';
   import type { PullRequestCounts } from '../shared/pull-request-counts.ts';
   import type { WorkItem } from '../shared/types.ts';
   import ItemCard from './ItemCard.svelte';
@@ -10,10 +11,12 @@
     items,
     collapsedState,
     pullRequestCounts,
+    isReadinessShown,
   }: {
     items: WorkItem[];
     collapsedState: ReturnType<typeof createCollapsedState>;
     pullRequestCounts: Record<string, PullRequestCounts> | undefined;
+    isReadinessShown: boolean;
   } = $props();
 
   const groups = $derived(groupByStatus(items));
@@ -31,7 +34,12 @@
     </h3>
     {#if isOpen}
       {#each group.items as item (item.id)}
-        <ItemCard {item} pullRequestCounts={item.source === 'jira' ? pullRequestCounts?.[item.key] : undefined} />
+        {@const counts = item.source === 'jira' ? pullRequestCounts?.[item.key] : undefined}
+        <ItemCard
+          {item}
+          pullRequestCounts={counts}
+          readyReason={isReadinessShown && item.source === 'jira' ? issueReadyReason(item, counts) : null}
+        />
       {/each}
     {/if}
   </div>

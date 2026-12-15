@@ -23,8 +23,20 @@ export interface PullRequestNode {
   commits: { nodes: { commit: { statusCheckRollup: { state: CheckState } | null } }[] };
 }
 
-const readCheckState = (node: PullRequestNode): CheckState | null =>
-  node.commits?.nodes?.[0]?.commit?.statusCheckRollup?.state ?? null;
+export type PullRequestReadinessNode = Partial<
+  Pick<PullRequestNode, 'mergeable' | 'reviewRequests' | 'latestOpinionatedReviews' | 'commits'>
+>;
+
+export const readPullRequestReadiness = (
+  node: PullRequestReadinessNode,
+): Pick<GithubItem, 'reviewStatus' | 'hasConflicts' | 'checkState'> => ({
+  reviewStatus: deriveReviewStatus(
+    node.reviewRequests?.totalCount ?? 0,
+    (node.latestOpinionatedReviews?.nodes ?? []).map((review) => review.state),
+  ),
+  hasConflicts: node.mergeable === CONFLICTING,
+  checkState: node.commits?.nodes?.[0]?.commit?.statusCheckRollup?.state ?? null,
+});
 
 // The color ends up in an inline style, so only a plain hex value may pass.
 const mapLabel = (label: { name: string; color: string }): Label => ({
@@ -41,12 +53,7 @@ const mapPullRequestNode = (node: PullRequestNode): GithubItem => ({
   number: node.number,
   labels: node.labels.nodes.map(mapLabel),
   isDraft: node.isDraft,
-  reviewStatus: deriveReviewStatus(
-    node.reviewRequests?.totalCount ?? 0,
-    (node.latestOpinionatedReviews?.nodes ?? []).map((review) => review.state),
-  ),
-  hasConflicts: node.mergeable === CONFLICTING,
-  checkState: readCheckState(node),
+  ...readPullRequestReadiness(node),
   author: node.author?.login ?? DELETED_ACCOUNT_LOGIN,
   createdAt: node.createdAt,
   updatedAt: node.updatedAt,
