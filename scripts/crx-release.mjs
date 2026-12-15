@@ -29,6 +29,8 @@ export function buildUpdatesXml({ extensionId, crxUrl, version }) {
 
 // Chrome uses the policy's feed only for the first install and the manifest's update_url for every
 // update after it. Without update_url it asks the Chrome Web Store, which does not know this id.
+// version_name is set too: Chrome shows it on the extension card in place of the version, and the build time the
+// Vite build wrote there says nothing about which release is installed.
 export function releaseManifestFields(version) {
-  return { version, update_url: UPDATES_URL };
+  return { version, version_name: version, update_url: UPDATES_URL };
 }

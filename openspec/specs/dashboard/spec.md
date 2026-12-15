@@ -224,3 +224,14 @@ The dashboard SHALL show a newly stored snapshot without the user reloading the 
 #### Scenario: Background refresh
 - **WHEN** a background refresh stores a new snapshot while the dashboard is open
 - **THEN** the sections update in place
+
+### Requirement: Show the extension version
+The dashboard SHALL show the installed version of the extension in muted text at the bottom of the page, as a link that opens the release notes in a new tab. A released build, whose version ends in its build number, SHALL link to the notes of its own release; any other build SHALL link to the list of releases.
+
+#### Scenario: Released build
+- **WHEN** the installed version is "0.6.0.11"
+- **THEN** the bottom of the page reads "v0.6.0.11" and pressing it opens the notes of the release "v0.6.0.11" in a new tab
+
+#### Scenario: Local build
+- **WHEN** the installed version is "0.6.0"
+- **THEN** the bottom of the page reads "v0.6.0" and pressing it opens the list of releases in a new tab
