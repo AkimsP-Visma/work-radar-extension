@@ -30,7 +30,11 @@
   const PULL_REQUEST_CHIP_CLASSES: Record<PullRequestState, string> = { open: 'good', draft: '', merged: 'tinted' };
   const MERGED_COLOR = '#8250df';
 
-  let { item, pullRequestCounts }: { item: WorkItem; pullRequestCounts?: PullRequestCounts } = $props();
+  let {
+    item,
+    pullRequestCounts,
+    readyReason = null,
+  }: { item: WorkItem; pullRequestCounts?: PullRequestCounts; readyReason?: string | null } = $props();
 
   const statusDisplays = $derived.by((): StatusDisplay[] => {
     if (item.source === 'jira') return item.isFlagged ? [FLAGGED_DISPLAY] : [];
@@ -42,7 +46,7 @@
   });
 </script>
 
-<article class:flagged={item.source === 'jira' && item.isFlagged}>
+<article class:flagged={item.source === 'jira' && item.isFlagged} class:ready={readyReason !== null} title={readyReason}>
   <div class="content">
   <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>
 
@@ -91,6 +95,8 @@
 
 <style>
   article {
+    position: relative;
+    overflow: hidden;
     display: flex;
     gap: 12px;
     padding: 10px 12px;
@@ -102,6 +108,25 @@
   article.flagged {
     border-color: var(--flagged);
     background: var(--flagged-background);
+  }
+  /* Deliberately ignores prefers-reduced-motion: the glow is the point of the indicator. */
+  article.ready::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--ready) 0%, var(--ready-glow) 25%, var(--ready) 50%, var(--ready-glow) 75%, var(--ready) 100%);
+    background-size: 100% 300%;
+    box-shadow: 0 0 10px var(--ready);
+    animation: ready-sweep 2.4s linear infinite;
+  }
+  @keyframes ready-sweep {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 0 -150%;
+    }
   }
   .content {
     flex: 1;

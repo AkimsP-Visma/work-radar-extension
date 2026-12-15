@@ -156,6 +156,90 @@ A Jira card SHALL show a chip for each of "open", "draft" and "merged" that has 
 - **WHEN** no pull request mentions the issue
 - **THEN** the card shows no pull request chip
 
+### Requirement: Mark what is ready to move on
+A card that is ready to move on SHALL show a glowing cyan bar along its left edge, and hovering the card SHALL show a tooltip that says why. The mark SHALL NOT change the badge count, the notifications or the order of the cards.
+
+#### Scenario: Reduced motion
+- **WHEN** the system asks for reduced motion
+- **THEN** the glow on the bar still moves
+
+#### Scenario: Not ready
+- **WHEN** a card is not ready to move on
+- **THEN** it shows no bar and no tooltip
+
+### Requirement: Mark my pull requests that nothing blocks
+A pull request under "My open pull requests" or "Assigned to me" SHALL be ready to move on when it has no merge conflicts, its checks passed, and it is either a draft, or approved, or one nobody has reviewed or been asked to.
+
+#### Scenario: Approved pull request
+- **WHEN** a pull request of mine is approved, its checks passed, it is not a draft and has no merge conflicts
+- **THEN** its card is marked and the tooltip reads "Approved and the checks passed - ready to merge"
+
+#### Scenario: Pull request nobody reviews
+- **WHEN** a pull request of mine has passing checks, is not a draft, has no merge conflicts, and nobody has reviewed it or been asked to
+- **THEN** its card is marked and the tooltip tells me to add a reviewer or merge
+
+#### Scenario: Pull request that something blocks
+- **WHEN** a pull request of mine has merge conflicts, has checks that are running, failed or missing, has a review pending or has changes requested
+- **THEN** its card is not marked
+
+#### Scenario: Draft pull request with passing checks
+- **WHEN** a pull request of mine is a draft, its checks passed and it has no merge conflicts
+- **THEN** its card is marked and the tooltip asks whether to mark it ready for review
+
+#### Scenario: Draft pull request that something blocks
+- **WHEN** a pull request of mine is a draft and has merge conflicts or checks that are running, failed or missing
+- **THEN** its card is not marked
+
+#### Scenario: Assigned pull request
+- **WHEN** a pull request by someone else is under "Assigned to me", approved, with passing checks, not a draft and no merge conflicts
+- **THEN** its card is marked like one of my own
+
+#### Scenario: Pull request awaiting my review
+- **WHEN** a pull request is under "Awaiting my review"
+- **THEN** its card is not marked
+
+### Requirement: Mark my Jira issues that are behind their pull requests
+An issue under "Jira: assigned to me" SHALL be ready to move on when it is in a status before "Code Review" and a pull request that is not a draft mentions it, or when it is in a status before "Ready for Test" and at least one pull request that mentions it is merged and none is open or a draft. An issue in "Test NOK", in a status outside the workflow, or without a count of its pull requests SHALL NOT be ready.
+
+#### Scenario: Open pull request on an early issue
+- **WHEN** an issue assigned to me is in "Open", "To Do", "Ready for grooming", "Ready for dev", "In design" or "In Progress" and a pull request that is not a draft mentions it
+- **THEN** its card is marked and the tooltip asks whether to move it to "Code Review"
+
+#### Scenario: Merged pull requests on an unfinished issue
+- **WHEN** an issue assigned to me is in a status before "Ready for Test" other than "Test NOK", at least one pull request that mentions it is merged, and none is open or a draft
+- **THEN** its card is marked and the tooltip asks whether to move it to "Ready for Test"
+
+#### Scenario: Issue that is not ready
+- **WHEN** an issue is in "Test NOK", in a status the extension does not know, or has only a draft pull request
+- **THEN** its card is not marked
+
+#### Scenario: Issue under my filter
+- **WHEN** an issue is under "Jira: my filter"
+- **THEN** its card is not marked
+
+### Requirement: Mark my Jira issues in Code Review that should move on
+An issue under "Jira: assigned to me" in "Code Review" SHALL be ready to move on when it has at least one open pull request, none is a draft and every open one is approved, or when no pull request mentions it. Pull requests that are merged do not stop the first case.
+
+#### Scenario: Every open pull request approved
+- **WHEN** an issue in "Code Review" has two open pull requests, both approved with passing checks and no merge conflicts, and no draft
+- **THEN** its card is marked and the tooltip asks whether to move it to "Waiting to Merge"
+
+#### Scenario: A pull request not yet approved
+- **WHEN** an issue in "Code Review" has two open pull requests and only one is approved, or it also has a draft pull request
+- **THEN** its card is not marked
+
+#### Scenario: No pull request
+- **WHEN** an issue in "Code Review" has no open, draft or merged pull request mentioning it
+- **THEN** its card is marked and the tooltip says that no pull request mentions it and asks to open one
+
+#### Scenario: Pull requests could not be counted
+- **WHEN** an issue is in "Code Review" and the pull requests could not be counted
+- **THEN** its card is not marked
+
+#### Scenario: Other status without a pull request
+- **WHEN** an issue in "In Progress" or "Waiting to Merge" has no pull request
+- **THEN** its card is not marked
+
 ### Requirement: Color GitHub labels
 A GitHub label chip SHALL use the label's GitHub color for its border and as a light tint of its background, and SHALL keep the theme's text color. A label without a color, and every Jira label, SHALL use a neutral border.
 

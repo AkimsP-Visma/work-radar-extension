@@ -82,7 +82,7 @@ For every pull request the extension SHALL record its title, link, repository as
 - **THEN** the author is recorded as "ghost"
 
 ### Requirement: Count the pull requests that mention a Jira issue
-For each Jira issue key, the extension SHALL count the pull requests whose title contains that key, as open, draft and merged. A draft is an open pull request marked as a draft and is not also counted as open. A pull request closed without merging SHALL NOT be counted.
+For each Jira issue key, the extension SHALL count the pull requests whose title contains that key, as open, draft and merged, and SHALL also count how many of the open ones are approved. A draft is an open pull request marked as a draft and is not also counted as open. An open pull request is approved when it is approved, its checks passed and it has no merge conflicts. A pull request closed without merging SHALL NOT be counted.
 
 #### Scenario: Mixed states
 - **WHEN** four pull requests mention "ABC-1": two open, one open draft and one merged
@@ -91,6 +91,10 @@ For each Jira issue key, the extension SHALL count the pull requests whose title
 #### Scenario: Closed without merge
 - **WHEN** a pull request mentioning "ABC-1" was closed without merging
 - **THEN** it is in none of the counts
+
+#### Scenario: Approved among the open
+- **WHEN** three open pull requests mention "ABC-1": one approved with passing checks, one approved with failing checks and one with a review pending
+- **THEN** ABC-1 has 3 open pull requests of which 1 is approved
 
 #### Scenario: Key mentioned only as part of another key
 - **WHEN** a pull request mentions "ABC-12" and the issue is "ABC-1"
