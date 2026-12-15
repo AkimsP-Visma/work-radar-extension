@@ -17,8 +17,12 @@ The dashboard SHALL show the sections "Awaiting my review", "My open pull reques
 - **THEN** the GitHub column is shown above the Jira column
 
 #### Scenario: Empty section
-- **WHEN** a section other than "Assigned to me" has no items
+- **WHEN** "Awaiting my review", "My open pull requests" or "Jira: assigned to me" has no items
 - **THEN** it shows "Nothing here."
+
+#### Scenario: No filter results
+- **WHEN** the Jira filter has no results, or no filter is configured
+- **THEN** the "Jira: my filter" section is not shown at all
 
 #### Scenario: No pull requests assigned
 - **WHEN** no open pull request is assigned to the token's owner

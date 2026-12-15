@@ -5,6 +5,8 @@
   import SetupNotice from '../shared/SetupNotice.svelte';
   import { createSnapshotState } from '../shared/snapshot-state.svelte.ts';
 
+  // Jira section titles already start with "Jira:"; the dashboard needs no prefix because its columns name the source.
+  const GITHUB_TITLE_PREFIX = 'GH: ';
   const DASHBOARD_PATH = 'src/dashboard/dashboard.html';
 
   const snapshotState = createSnapshotState();
@@ -29,10 +31,10 @@
 
   {#if snapshotState.current}
     <ul class="counts">
-      {#each SECTION_DEFINITIONS as { key, title, isHiddenWhenEmpty } (key)}
+      {#each SECTION_DEFINITIONS as { key, source, title, isHiddenWhenEmpty } (key)}
         {@const count = snapshotState.current.sections[key]?.length ?? 0}
         {#if count > 0 || !isHiddenWhenEmpty}
-          <li><span>{title}</span> <strong>{count}</strong></li>
+          <li><span>{source === 'github' ? GITHUB_TITLE_PREFIX : ''}{title}</span> <strong>{count}</strong></li>
         {/if}
       {/each}
     </ul>

@@ -12,5 +12,5 @@ export const SECTION_DEFINITIONS: SectionDefinition[] = [
   { key: 'authored', source: 'github', title: 'My open pull requests' },
   { key: 'assigned', source: 'github', title: 'Assigned to me', isHiddenWhenEmpty: true },
   { key: 'jiraAssigned', source: 'jira', title: 'Jira: assigned to me' },
-  { key: 'jiraFilter', source: 'jira', title: 'Jira: my filter' },
+  { key: 'jiraFilter', source: 'jira', title: 'Jira: my filter', isHiddenWhenEmpty: true },
 ];
