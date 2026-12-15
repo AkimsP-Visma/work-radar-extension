@@ -88,6 +88,9 @@ const buildSnapshot = (): Snapshot => ({
         labels: [LABELS.claudeReview, LABELS.sonar, LABELS.readyToGo],
       }),
     ],
+    assigned: [
+      pullRequest(121, { title: 'Replace the plan grid with a spreadsheet', author: 'Aģita', createdAt: ago(DAY), reviewDecision: 'CHANGES_REQUESTED' }),
+    ],
     jiraAssigned: [
       issue('NUMO-101', 'Open', { title: 'hidden', updatedAt: ago(9 * DAY) }),
       issue('NUMO-102', 'Open', { title: 'hidden', updatedAt: ago(12 * DAY) }),

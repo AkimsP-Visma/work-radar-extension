@@ -10,7 +10,7 @@ const jiraItems = (...keys) =>
   keys.map((key) => ({ source: 'jira', id: key, key, status: 'In Progress' }));
 
 const workingGithub = {
-  fetchPullRequests: async () => ({ reviewRequested: githubItems(1), authored: githubItems(2, 3) }),
+  fetchPullRequests: async () => ({ reviewRequested: githubItems(1), authored: githubItems(2, 3), assigned: githubItems(4) }),
   fetchPullRequestCounts: async (keys) =>
     Object.fromEntries(keys.map((key) => [key, { open: 1, draft: 0, merged: 0 }])),
 };
@@ -24,11 +24,12 @@ const failing = (message) => async () => {
   throw new Error(message);
 };
 
-test('collects all four sections when both sources work', async () => {
+test('collects all five sections when both sources work', async () => {
   const snapshot = await refreshRadar({ settings, githubClient: workingGithub, jiraClient: workingJira, now: NOW });
 
   assert.equal(snapshot.sections.reviewRequested.length, 1);
   assert.equal(snapshot.sections.authored.length, 2);
+  assert.equal(snapshot.sections.assigned.length, 1);
   assert.equal(snapshot.sections.jiraAssigned.length, 2);
   assert.equal(snapshot.sections.jiraFilter.length, 1);
   assert.deepEqual(snapshot.errors, {});

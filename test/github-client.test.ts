@@ -37,6 +37,7 @@ test('asks GitHub for review requests and authored pull requests in one call', a
     graphqlResponse({
       reviewRequested: { nodes: [pullRequestNode(1)] },
       authored: { nodes: [pullRequestNode(2), pullRequestNode(3)] },
+      assigned: { nodes: [pullRequestNode(4)] },
     }),
   );
   const client = createGithubClient({ token: 'ghp_secret', fetchFn });
@@ -48,11 +49,12 @@ test('asks GitHub for review requests and authored pull requests in one call', a
   assert.equal(calls[0].options.headers.Authorization, 'Bearer ghp_secret');
   assert.deepEqual(result.reviewRequested.map((item) => item.number), [1]);
   assert.deepEqual(result.authored.map((item) => item.number), [2, 3]);
+  assert.deepEqual(result.assigned.map((item) => item.number), [4]);
 });
 
 test('searches only open pull requests for the signed in user', async () => {
   const { fetchFn, calls } = recordingFetch(
-    graphqlResponse({ reviewRequested: { nodes: [] }, authored: { nodes: [] } }),
+    graphqlResponse({ reviewRequested: { nodes: [] }, authored: { nodes: [] }, assigned: { nodes: [] } }),
   );
   const client = createGithubClient({ token: 'ghp_secret', fetchFn });
 
@@ -61,6 +63,7 @@ test('searches only open pull requests for the signed in user', async () => {
   const { variables } = JSON.parse(calls[0].options.body);
   assert.equal(variables.reviewRequestedSearch, 'is:pr is:open archived:false review-requested:@me');
   assert.equal(variables.authoredSearch, 'is:pr is:open archived:false author:@me');
+  assert.equal(variables.assignedSearch, 'is:pr is:open archived:false assignee:@me');
 });
 
 test('reports a rejected token with the http status', async () => {

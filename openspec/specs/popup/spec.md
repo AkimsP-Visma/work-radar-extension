@@ -6,11 +6,15 @@ Defines the small window that opens from the toolbar icon, giving a quick count 
 ## Requirements
 
 ### Requirement: Show a count per section
-The popup SHALL list the four sections with the number of items in each, and SHALL list each failed source as `<source>: <message>`.
+The popup SHALL list the sections "awaiting my review", "my open pull requests", "Jira assigned to me" and "Jira filter" with the number of items in each, and the section "assigned to me" only while it has items, and SHALL list each failed source as `<source>: <message>`.
 
 #### Scenario: Counts
 - **WHEN** the snapshot holds 0 pull requests awaiting review, 8 open pull requests, 11 assigned Jira issues and 0 filter results
 - **THEN** the popup shows 0, 8, 11 and 0 next to the matching section names
+
+#### Scenario: No pull requests assigned
+- **WHEN** no open pull request is assigned to the token's owner
+- **THEN** the popup does not list "assigned to me"
 
 #### Scenario: Before the first refresh
 - **WHEN** no snapshot has been stored yet

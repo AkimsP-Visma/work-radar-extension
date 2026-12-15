@@ -51,8 +51,10 @@
               <p class="error" role="alert">{failureMessage}</p>
             </section>
           {:else}
-            {#each SECTION_DEFINITIONS.filter((section) => section.source === column) as { key, title } (key)}
-              {@const items = snapshotState.current.sections[key]}
+            {#each SECTION_DEFINITIONS.filter((section) => section.source === column) as { key, title, isHiddenWhenEmpty } (key)}
+              <!-- A snapshot stored before a section existed has no list for it. -->
+              {@const items = snapshotState.current.sections[key] ?? []}
+              {#if items.length > 0 || !isHiddenWhenEmpty}
               <section>
                 <h2>{title} <span class="muted">({items.length})</span></h2>
                 {#if column === 'jira'}
@@ -69,6 +71,7 @@
                   {/each}
                 {/if}
               </section>
+              {/if}
             {/each}
             {#if column === 'github'}
               <!-- A snapshot stored before workflows existed has none. -->

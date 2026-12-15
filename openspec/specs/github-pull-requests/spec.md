@@ -27,6 +27,21 @@ The extension SHALL fetch the open, non-archived pull requests authored by the t
 - **WHEN** the token's owner has an open draft pull request
 - **THEN** it is part of the "my open pull requests" list and is marked as a draft
 
+### Requirement: Fetch the pull requests assigned to me
+The extension SHALL fetch the open, non-archived pull requests assigned to the token's owner, drafts included, at most 50.
+
+#### Scenario: Assigned pull request
+- **WHEN** an open pull request is assigned to the token's owner
+- **THEN** it is part of the "assigned to me" list
+
+#### Scenario: Assigned pull request is merged
+- **WHEN** a pull request assigned to the token's owner is closed or merged
+- **THEN** it is not part of the list
+
+#### Scenario: Also authored or review-requested
+- **WHEN** a pull request is assigned to the token's owner and also authored by them
+- **THEN** it is part of both lists
+
 ### Requirement: Record details of each pull request
 For every pull request the extension SHALL record its title, link, repository as owner/name, number, author login, created time, updated time, draft flag, review decision, check state and labels.
 

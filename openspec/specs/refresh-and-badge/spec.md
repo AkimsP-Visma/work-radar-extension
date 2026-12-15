@@ -5,12 +5,12 @@ Defines how Work Radar refreshes GitHub and Jira data in the background, what a 
 
 ## Requirements
 
-### Requirement: Keep a snapshot of four sections
-Each refresh SHALL produce a snapshot with the sections "awaiting my review", "my open pull requests", "Jira assigned to me" and "Jira filter", the failure message of every source that failed, and the time of the refresh, and SHALL store it so that it survives a browser restart.
+### Requirement: Keep a snapshot of five sections
+Each refresh SHALL produce a snapshot with the sections "awaiting my review", "my open pull requests", "assigned to me", "Jira assigned to me" and "Jira filter", the failure message of every source that failed, and the time of the refresh, and SHALL store it so that it survives a browser restart.
 
 #### Scenario: Both sources work
 - **WHEN** GitHub and Jira are configured and reachable
-- **THEN** all four sections are filled and no failure message is present
+- **THEN** all five sections are filled and no failure message is present
 
 #### Scenario: Restart
 - **WHEN** the browser is restarted
@@ -21,7 +21,7 @@ When GitHub fails the extension SHALL still fill the Jira sections, and when Jir
 
 #### Scenario: GitHub fails
 - **WHEN** GitHub rejects the request
-- **THEN** both GitHub sections are empty, the Jira sections are filled and the snapshot records the GitHub failure message
+- **THEN** all three GitHub sections are empty, the Jira sections are filled and the snapshot records the GitHub failure message
 
 #### Scenario: Jira fails
 - **WHEN** Jira rejects the request

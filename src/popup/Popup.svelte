@@ -29,8 +29,11 @@
 
   {#if snapshotState.current}
     <ul class="counts">
-      {#each SECTION_DEFINITIONS as { key, title } (key)}
-        <li><span>{title}</span> <strong>{snapshotState.current.sections[key].length}</strong></li>
+      {#each SECTION_DEFINITIONS as { key, title, isHiddenWhenEmpty } (key)}
+        {@const count = snapshotState.current.sections[key]?.length ?? 0}
+        {#if count > 0 || !isHiddenWhenEmpty}
+          <li><span>{title}</span> <strong>{count}</strong></li>
+        {/if}
       {/each}
     </ul>
     {#each Object.entries(snapshotState.current.errors) as [source, message] (source)}

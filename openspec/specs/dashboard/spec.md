@@ -5,8 +5,8 @@ Defines the full-page Work Radar dashboard that lists pull requests and Jira iss
 
 ## Requirements
 
-### Requirement: Show four sections in two columns
-The dashboard SHALL show the sections "Awaiting my review" and "My open pull requests" in a GitHub column, and "Jira: assigned to me" and "Jira: my filter" in a Jira column, each with a heading that shows its item count.
+### Requirement: Show the sections in two columns
+The dashboard SHALL show the sections "Awaiting my review", "My open pull requests" and "Assigned to me" in a GitHub column, and "Jira: assigned to me" and "Jira: my filter" in a Jira column, each with a heading that shows its item count.
 
 #### Scenario: Wide window
 - **WHEN** the window is wide enough for each column to be at least 560 px
@@ -17,8 +17,16 @@ The dashboard SHALL show the sections "Awaiting my review" and "My open pull req
 - **THEN** the GitHub column is shown above the Jira column
 
 #### Scenario: Empty section
-- **WHEN** a section has no items
+- **WHEN** a section other than "Assigned to me" has no items
 - **THEN** it shows "Nothing here."
+
+#### Scenario: No pull requests assigned
+- **WHEN** no open pull request is assigned to the token's owner
+- **THEN** the "Assigned to me" section is not shown at all
+
+#### Scenario: Position of the assigned section
+- **WHEN** pull requests are assigned to the token's owner
+- **THEN** "Assigned to me" is listed between "My open pull requests" and "GitHub Actions"
 
 ### Requirement: Describe a pull request on its card
 A pull request card SHALL show the title as a link that opens the pull request in a new tab, the repository and number, the author, the time since it was opened, and chips for draft status, review decision, check state and labels.
