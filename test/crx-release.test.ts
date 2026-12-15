@@ -39,5 +39,9 @@ test('updates.xml tells Chrome the newest version and where to download it', () 
 test('the released manifest updates from the feed the install policy points at', () => {
   const policyScript = readFileSync(new URL('../scripts/chrome-policy.ps1', import.meta.url), 'utf8');
   const pinnedFeedUrl = policyScript.match(/\$UpdatesUrl\s*=\s*'([^']+)'/)?.[1];
-  assert.deepEqual(releaseManifestFields('1.2.3.4'), { version: '1.2.3.4', update_url: pinnedFeedUrl });
+  assert.deepEqual(releaseManifestFields('1.2.3.4'), {
+    version: '1.2.3.4',
+    version_name: '1.2.3.4',
+    update_url: pinnedFeedUrl,
+  });
 });
