@@ -68,7 +68,7 @@ A Jira card SHALL show the summary as a link that opens the issue in a new tab, 
 
 #### Scenario: Flagged issue
 - **WHEN** an issue is flagged in Jira
-- **THEN** its card has a #8f5e13 background and an orange "Flagged" indicator with a flag icon on the right
+- **THEN** its card has a #221f16 background and a #7d520f border in the dark theme and an orange "Flagged" indicator with a flag icon on the right
 
 #### Scenario: Issue that is not flagged
 - **WHEN** an issue is not flagged
