@@ -28,7 +28,7 @@ When a filter query is configured, the extension SHALL fetch the issues that que
 - **THEN** no filter query is sent and the "my filter" list is empty
 
 ### Requirement: Record details of each issue
-For every issue the extension SHALL record its key, summary, link, status name, status category, priority name, issue type, labels and updated time, where the link is `https://vismahorizon.atlassian.net/browse/<key>`.
+For every issue the extension SHALL record its key, summary, link, status name, status category, priority name, issue type, labels, flagged state and updated time, where the link is `https://vismahorizon.atlassian.net/browse/<key>`.
 
 #### Scenario: Issue without priority
 - **WHEN** the project has priorities switched off
@@ -37,6 +37,21 @@ For every issue the extension SHALL record its key, summary, link, status name, 
 #### Scenario: Labels
 - **WHEN** an issue has the labels `backend` and `support`
 - **THEN** both are recorded by name without a color
+
+### Requirement: Record whether an issue is flagged
+The extension SHALL record for each issue whether it is flagged in Jira. When the flagged state cannot be determined, the issues SHALL still be recorded, as not flagged.
+
+#### Scenario: Flagged issue
+- **WHEN** an issue is flagged in Jira
+- **THEN** it is recorded as flagged
+
+#### Scenario: Issue without a flag
+- **WHEN** an issue is not flagged
+- **THEN** it is recorded as not flagged
+
+#### Scenario: Flagged state unavailable
+- **WHEN** the site has no Flagged field or Jira rejects the lookup of it
+- **THEN** the issues are recorded as not flagged and the refresh still succeeds
 
 ### Requirement: Report failures with a readable message
 When Jira cannot be read the extension SHALL report why, and SHALL NOT report partial issue data for that source.

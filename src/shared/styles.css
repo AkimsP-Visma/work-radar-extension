@@ -8,6 +8,8 @@
   --good: #1a7f37;
   --bad: #cf222e;
   --warn: #9a6700;
+  --flagged: #f08c00;
+  --flagged-background: #8f5e13;
   color-scheme: light dark;
 }
 
@@ -22,6 +24,7 @@
     --good: #3fb950;
     --bad: #f85149;
     --warn: #d29922;
+    --flagged: #f59f1b;
   }
 }
 

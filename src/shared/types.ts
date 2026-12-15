@@ -2,7 +2,7 @@ import type { PullRequestCounts } from './pull-request-counts.ts';
 import type { WorkflowRef } from './workflow-ref.ts';
 import type { WorkflowState } from './workflow-state.ts';
 
-export type ReviewDecision = 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED';
+export type ReviewStatus = 'APPROVED' | 'CHANGES_REQUESTED' | 'PENDING';
 export type CheckState = 'SUCCESS' | 'FAILURE' | 'PENDING' | 'ERROR' | 'EXPECTED';
 
 export interface Label {
@@ -19,7 +19,9 @@ export interface GithubItem {
   number: number;
   labels: Label[];
   isDraft: boolean;
-  reviewDecision: ReviewDecision | null;
+  // Null when nobody has reviewed the pull request and nobody is asked to.
+  reviewStatus: ReviewStatus | null;
+  hasConflicts: boolean;
   checkState: CheckState | null;
   author: string;
   createdAt: string;
@@ -37,6 +39,7 @@ export interface JiraItem {
   priority: string | null;
   issueType: string;
   labels: Label[];
+  isFlagged: boolean;
   updatedAt: string;
 }
 

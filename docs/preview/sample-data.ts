@@ -27,7 +27,8 @@ const pullRequest = (number: number, fields: Partial<GithubItem>): GithubItem =>
   title: '',
   labels: [],
   isDraft: false,
-  reviewDecision: null,
+  reviewStatus: null,
+  hasConflicts: false,
   checkState: 'SUCCESS',
   author: 'Akims',
   createdAt: ago(HOUR),
@@ -46,6 +47,7 @@ const issue = (key: string, status: string, fields: Partial<JiraItem>): JiraItem
   priority: 'Medium',
   issueType: 'Task',
   labels: [],
+  isFlagged: false,
   updatedAt: ago(3 * HOUR),
   ...fields,
 });
@@ -75,7 +77,7 @@ const buildSnapshot = (): Snapshot => ({
       pullRequest(112, {
         title: 'Change settings page font to Comic Sans',
         author: 'Aģita',
-        reviewDecision: 'REVIEW_REQUIRED',
+        reviewStatus: 'PENDING',
         createdAt: ago(5 * HOUR),
         labels: [LABELS.claudeReview, LABELS.sonar, LABELS.needsHumanReview],
       }),
@@ -85,11 +87,12 @@ const buildSnapshot = (): Snapshot => ({
       pullRequest(115, {
         title: 'Confetti animation on every saved plan',
         createdAt: ago(4 * DAY),
+        reviewStatus: 'APPROVED',
         labels: [LABELS.claudeReview, LABELS.sonar, LABELS.readyToGo],
       }),
     ],
     assigned: [
-      pullRequest(121, { title: '.NET is lowkey skibidi 🥀 rewrote whole backend in Rust +500 aura fr', author: 'Kārlis', createdAt: ago(DAY), reviewDecision: 'CHANGES_REQUESTED' }),
+      pullRequest(121, { title: '.NET is lowkey skibidi 🥀 rewrote whole backend in Rust +500 aura fr', author: 'Kārlis', createdAt: ago(DAY), reviewStatus: 'CHANGES_REQUESTED', hasConflicts: true }),
     ],
     jiraAssigned: [
       issue('NUMO-101', 'Open', { title: 'hidden', updatedAt: ago(9 * DAY) }),
@@ -101,7 +104,7 @@ const buildSnapshot = (): Snapshot => ({
         updatedAt: ago(HOUR),
         labels: [jiraLabel('dlp.fakts'), jiraLabel('dlp.grafiks')],
       }),
-      issue('NUMO-105', 'In Progress', { title: 'Darbinieku filtrs pēc horoskopa zīmes', issueType: 'Story' }),
+      issue('NUMO-105', 'In Progress', { title: 'Darbinieku filtrs pēc horoskopa zīmes', issueType: 'Story', isFlagged: true }),
       issue('NUMO-106', 'Waiting to Merge', { title: 'hidden', updatedAt: ago(5 * HOUR) }),
       issue('NUMO-107', 'Ready for Test', { title: 'hidden', updatedAt: ago(DAY) }),
       issue('NUMO-108', 'Ready for Test', { title: 'hidden', updatedAt: ago(2 * DAY) }),

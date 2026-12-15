@@ -1,42 +1,49 @@
 <script lang="ts">
   import { formatAge } from '../shared/format-age.ts';
   import JiraStatusMover from './JiraStatusMover.svelte';
+  import StatusIcon, { type StatusIconName } from './StatusIcon.svelte';
   import { summarizePullRequests, type PullRequestCounts, type PullRequestState } from '../shared/pull-request-counts.ts';
-  import type { CheckState, ReviewDecision, WorkItem } from '../shared/types.ts';
+  import type { CheckState, ReviewStatus, WorkItem } from '../shared/types.ts';
 
-  const REVIEW_LABELS: Record<ReviewDecision, string> = {
-    APPROVED: 'Approved',
-    CHANGES_REQUESTED: 'Changes requested',
-    REVIEW_REQUIRED: 'Review required',
+  interface StatusDisplay {
+    label: string;
+    tone: 'good' | 'bad' | 'warn';
+    icon: StatusIconName;
+  }
+
+  const REVIEW_DISPLAYS: Record<ReviewStatus, StatusDisplay> = {
+    APPROVED: { label: 'Approved', tone: 'good', icon: 'check' },
+    CHANGES_REQUESTED: { label: 'Changes requested', tone: 'bad', icon: 'cross' },
+    PENDING: { label: 'Review pending', tone: 'warn', icon: 'clock' },
   };
-  const REVIEW_TONES: Record<ReviewDecision, string> = {
-    APPROVED: 'good',
-    CHANGES_REQUESTED: 'bad',
-    REVIEW_REQUIRED: 'warn',
+  const CHECK_DISPLAYS: Record<CheckState, StatusDisplay> = {
+    SUCCESS: { label: 'Checks passed', tone: 'good', icon: 'check' },
+    FAILURE: { label: 'Checks failed', tone: 'bad', icon: 'cross' },
+    ERROR: { label: 'Checks errored', tone: 'bad', icon: 'cross' },
+    PENDING: { label: 'Checks running', tone: 'warn', icon: 'clock' },
+    EXPECTED: { label: 'Checks expected', tone: 'warn', icon: 'clock' },
   };
-  const CHECK_LABELS: Record<CheckState, string> = {
-    SUCCESS: 'Checks passed',
-    FAILURE: 'Checks failed',
-    ERROR: 'Checks errored',
-    PENDING: 'Checks running',
-    EXPECTED: 'Checks expected',
-  };
-  const CHECK_TONES: Record<CheckState, string> = {
-    SUCCESS: 'good',
-    FAILURE: 'bad',
-    ERROR: 'bad',
-    PENDING: 'warn',
-    EXPECTED: 'warn',
-  };
+  const CONFLICTS_DISPLAY: StatusDisplay = { label: 'Merge conflicts', tone: 'bad', icon: 'warning' };
+  const FLAGGED_DISPLAY: StatusDisplay = { label: 'Flagged', tone: 'warn', icon: 'flag' };
 
   // Merged uses GitHub's purple; open is the success tone; a draft keeps the neutral chip.
   const PULL_REQUEST_CHIP_CLASSES: Record<PullRequestState, string> = { open: 'good', draft: '', merged: 'tinted' };
   const MERGED_COLOR = '#8250df';
 
   let { item, pullRequestCounts }: { item: WorkItem; pullRequestCounts?: PullRequestCounts } = $props();
+
+  const statusDisplays = $derived.by((): StatusDisplay[] => {
+    if (item.source === 'jira') return item.isFlagged ? [FLAGGED_DISPLAY] : [];
+    return [
+      item.reviewStatus ? REVIEW_DISPLAYS[item.reviewStatus] : null,
+      item.checkState ? CHECK_DISPLAYS[item.checkState] : null,
+      item.hasConflicts ? CONFLICTS_DISPLAY : null,
+    ].filter((display): display is StatusDisplay => display !== null);
+  });
 </script>
 
-<article>
+<article class:flagged={item.source === 'jira' && item.isFlagged}>
+  <div class="content">
   <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>
 
   <div class="meta muted">
@@ -54,12 +61,6 @@
   <div class="chips">
     {#if item.source === 'github'}
       {#if item.isDraft}<span class="chip">Draft</span>{/if}
-      {#if item.reviewDecision}
-        <span class="chip {REVIEW_TONES[item.reviewDecision]}">{REVIEW_LABELS[item.reviewDecision]}</span>
-      {/if}
-      {#if item.checkState}
-        <span class="chip {CHECK_TONES[item.checkState]}">{CHECK_LABELS[item.checkState]}</span>
-      {/if}
     {:else}
       <JiraStatusMover {item} />
       {#if item.priority}<span class="chip">{item.priority}</span>{/if}
@@ -77,15 +78,57 @@
       <span class="chip tinted" style:--tint={label.color}>{label.name}</span>
     {/each}
   </div>
+  </div>
+
+  {#if statusDisplays.length}
+    <div class="statuses">
+      {#each statusDisplays as { label, tone, icon } (label)}
+        <span class="status {tone}"><StatusIcon name={icon} />{label}</span>
+      {/each}
+    </div>
+  {/if}
 </article>
 
 <style>
   article {
+    display: flex;
+    gap: 12px;
     padding: 10px 12px;
     margin-bottom: 8px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface);
+  }
+  article.flagged {
+    border-color: var(--flagged);
+    background: var(--flagged-background);
+  }
+  .content {
+    flex: 1;
+    min-width: 0;
+  }
+  .statuses {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .status.good {
+    color: var(--good);
+  }
+  .status.bad {
+    color: var(--bad);
+  }
+  .status.warn {
+    color: var(--warn);
   }
   a {
     font-weight: 600;

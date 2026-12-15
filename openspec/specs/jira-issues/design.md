@@ -12,6 +12,7 @@ A small client sends search requests to the Jira Cloud REST API with Basic crede
 - **A status change is a transition, not a field edit.** Jira only lets an issue move along transitions its workflow defines, so the allowed list is read from Jira for that issue each time and never guessed from the status names the extension knows. Only the transition id is sent, so a transition that needs extra fields is refused by Jira and the refusal is shown.
 - **The move request carries the no-check token header.** Jira Cloud rejects browser-origin POSTs without it, because of its cross-site request check.
 - **The filter is the user's own query.** It is not parsed or validated by the extension, so an invalid query surfaces as a rejected request.
+- **The Flagged field is found by name.** Its id differs between Jira sites, so one field-list request finds the field called Flagged and the id is remembered for the client's lifetime. The searches then ask for that field, and a flagged issue carries a non-empty array in it. A failed lookup is logged and only hides the flag.
 
 ## Constraints and limitations
 - Each list holds at most 100 issues from a single page of results, with no pagination.

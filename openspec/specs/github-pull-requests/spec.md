@@ -43,15 +43,31 @@ The extension SHALL fetch the open, non-archived pull requests assigned to the t
 - **THEN** it is part of both lists
 
 ### Requirement: Record details of each pull request
-For every pull request the extension SHALL record its title, link, repository as owner/name, number, author login, created time, updated time, draft flag, review decision, check state and labels.
+For every pull request the extension SHALL record its title, link, repository as owner/name, number, author login, created time, updated time, draft flag, review status, merge conflict flag, check state and labels.
 
-#### Scenario: Review decision
-- **WHEN** GitHub reports a review decision of approved, changes requested or review required
-- **THEN** that decision is recorded
+#### Scenario: Changes requested
+- **WHEN** at least one reviewer's latest approving or rejecting review requests changes
+- **THEN** the review status is recorded as changes requested, even while other reviewers are still asked or have approved
 
-#### Scenario: No review decision
-- **WHEN** GitHub reports no review decision
-- **THEN** the review decision is recorded as none
+#### Scenario: Review pending
+- **WHEN** at least one reviewer or team is still asked to review and no latest review requests changes
+- **THEN** the review status is recorded as pending
+
+#### Scenario: Approved
+- **WHEN** nobody is still asked to review, at least one reviewer approved and none requests changes
+- **THEN** the review status is recorded as approved
+
+#### Scenario: No review activity
+- **WHEN** nobody reviewed the pull request and nobody is asked to
+- **THEN** the review status is recorded as none
+
+#### Scenario: Merge conflicts
+- **WHEN** GitHub reports that the pull request cannot be merged because of conflicts
+- **THEN** the merge conflict flag is recorded as set
+
+#### Scenario: No known conflicts
+- **WHEN** GitHub reports the pull request as mergeable or has not yet worked it out
+- **THEN** the merge conflict flag is recorded as not set
 
 #### Scenario: Check state of the latest commit
 - **WHEN** the latest commit of a pull request has a combined check state of success, failure, error, pending or expected

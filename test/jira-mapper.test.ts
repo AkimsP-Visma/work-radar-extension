@@ -33,6 +33,7 @@ test('maps a Jira issue into a work item with a browse link', () => {
       { name: 'backend', color: null },
       { name: 'support', color: null },
     ],
+    isFlagged: false,
     updatedAt: '2026-11-23T08:00:00.000+0000',
   });
 });
