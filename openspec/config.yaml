@@ -30,3 +30,6 @@ schema: visma-spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+
+traceability:
+  mode: report
