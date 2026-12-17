@@ -14,5 +14,7 @@ A background service worker owns all fetching. Each refresh asks the configured 
 - **Refreshes are triggered by settings changes.** Saving credentials should show results at once, not after the next alarm.
 - **A failing source shows its error, never its last good items.** Old items next to an error would look current and could hide a review request that was since withdrawn or added. The badge follows the same rule: it shows "!" instead of a count it can no longer trust.
 
+- **The calendar has its own field in the snapshot, not an entry in the failures.** The badge, its tooltip, the popup and the notifications read the failures and the waiting items, so a calendar kept apart cannot change any of them. A missing Google sign-in is common and says nothing about GitHub or Jira.
+
 ## Constraints and limitations
 - Two refreshes can overlap, for example an alarm during a manual refresh. The later write wins.

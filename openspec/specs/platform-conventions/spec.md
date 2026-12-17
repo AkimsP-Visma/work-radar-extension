@@ -6,12 +6,17 @@ Collects the rules that apply to every part of Work Radar, so the feature specs 
 ## Requirements
 
 ### Requirement: Contact only GitHub and the Visma Horizon Jira site
-The extension SHALL send requests only to `https://api.github.com` and `https://vismahorizon.atlassian.net`, and SHALL NOT contact any other host.
+The extension SHALL send requests only to `https://api.github.com`, `https://vismahorizon.atlassian.net` and, while the calendar is turned on, `https://calendar.google.com`, and SHALL NOT contact any other host. It SHALL send the browser's cookies only with requests to `https://calendar.google.com`.
 
 #### Scenario: Refresh
 ID: S-SNXC63
 - **WHEN** a refresh runs
-- **THEN** every request goes to one of those two hosts
+- **THEN** every request goes to one of those three hosts
+
+#### Scenario: Calendar turned off
+ID: S-EGH150
+- **WHEN** a refresh runs and the calendar is turned off
+- **THEN** no request goes to `https://calendar.google.com`
 
 ### Requirement: Keep credentials and items local
 The extension SHALL keep credentials, the filter query and fetched items only in the browser profile's local extension storage, SHALL send a credential only to the service it belongs to, and SHALL NOT send any item to a third party.

@@ -16,6 +16,8 @@ The two hosts are the extension's permission boundary: the browser lets it call 
 - **The sealing key is created behind one shared pending step.** Two tokens saved at once would otherwise each create a key and leave one token sealed with a key that was overwritten.
 - **Access to local storage is limited to the extension's own pages and worker.** This is the browser default; the worker sets it explicitly so a later content script could not read the key or the sealed tokens.
 
+- **Cookies go only to Google Calendar.** Its requests use the browser's Google session, because Visma's Workspace blocks OAuth app registration. GitHub and Jira requests carry only their tokens, so a Jira sign-in cookie can never stand in for a wrong token. The google-calendar design describes the calendar requests.
+
 ## Approaches that don't work
 - **A key written into the source.** The package is readable by anyone who has the extension, so it would protect nothing.
 - **A passphrase typed by the user.** The worker refreshes unattended every few minutes and cannot ask for one.

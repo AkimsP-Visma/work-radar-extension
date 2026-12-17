@@ -1,4 +1,9 @@
-## ADDED Requirements
+# google-calendar Specification
+
+## Purpose
+Today's Google Calendar meetings, read through the Google session the browser profile is signed in to: which events count as meetings, how recurring meetings are shown, what each meeting carries, the failures for a missing sign-in and an unreadable calendar, and answering an invitation.
+
+## Requirements
 
 ### Requirement: Read today's meetings from the signed-in Google session
 When the calendar is turned on, each refresh SHALL read the events of the current local day from the primary Google Calendar of the account whose address is saved as the Jira email, using the Google session that the browser profile is signed in to. It SHALL NOT ask for or store a Google password or token.
