@@ -1,3 +1,4 @@
+import type { MeetingAnswer } from './calendar-requests.ts';
 import type { JiraTransition } from './jira-client.ts';
 import type { TokenName } from './types.ts';
 
@@ -5,6 +6,7 @@ export const REFRESH_MESSAGE = 'work-radar:refresh';
 export const JIRA_TRANSITIONS_MESSAGE = 'work-radar:jira-transitions';
 export const JIRA_MOVE_MESSAGE = 'work-radar:jira-move';
 export const TEST_CREDENTIALS_MESSAGE = 'work-radar:test-credentials';
+export const CALENDAR_ANSWER_MESSAGE = 'work-radar:calendar-answer';
 
 export type JiraRequest =
   | { type: typeof JIRA_TRANSITIONS_MESSAGE; issueKey: string }
@@ -18,7 +20,14 @@ export interface CredentialTestRequest {
   email: string;
 }
 
-export type WorkerRequest = JiraRequest | CredentialTestRequest;
+// The worker looks the meeting up in the stored snapshot, so a page cannot make it write anything else.
+export interface CalendarAnswerRequest {
+  type: typeof CALENDAR_ANSWER_MESSAGE;
+  meetingId: string;
+  answer: MeetingAnswer;
+}
+
+export type WorkerRequest = JiraRequest | CredentialTestRequest | CalendarAnswerRequest;
 
 export type WorkerReply<Value> = { value: Value } | { failure: string };
 
@@ -39,6 +48,14 @@ export const isCredentialTestRequest = (message: unknown): message is Credential
   );
 };
 
+const MEETING_ANSWERS: readonly unknown[] = ['accepted', 'tentative', 'declined'] satisfies MeetingAnswer[];
+
+export const isCalendarAnswerRequest = (message: unknown): message is CalendarAnswerRequest => {
+  if (typeof message !== 'object' || message === null) return false;
+  const { type, meetingId, answer } = message as Record<string, unknown>;
+  return type === CALENDAR_ANSWER_MESSAGE && typeof meetingId === 'string' && MEETING_ANSWERS.includes(answer);
+};
+
 export const requestRefresh = (): Promise<unknown> => chrome.runtime.sendMessage(REFRESH_MESSAGE);
 
 // The service worker holds the credentials, so pages ask it to make every call that needs them.
@@ -57,3 +74,6 @@ export const requestJiraMove = (issueKey: string, transitionId: string): Promise
 
 export const requestCredentialTest = (source: TokenName, token: string, email: string): Promise<string> =>
   sendWorkerRequest({ type: TEST_CREDENTIALS_MESSAGE, source, token, email });
+
+export const requestCalendarAnswer = (meetingId: string, answer: MeetingAnswer): Promise<void> =>
+  sendWorkerRequest({ type: CALENDAR_ANSWER_MESSAGE, meetingId, answer });

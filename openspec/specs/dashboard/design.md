@@ -26,6 +26,18 @@ The dashboard is a page of the extension built from small components: a page tha
 - **The count of approved open pull requests is made while counting, from the same review, check and conflict reading the cards use.** One reading means a pull request is approved on the Jira card exactly when it is on its own card. The cost is that each linked pull request is fetched with its review and check state, which makes the counting query heavier.
 - **Ages are computed when rendered.** The snapshot stores timestamps, so an age is never stored and cannot go stale.
 
+- **The meetings are one component that draws a strip or a column.** The page reads them from the stored snapshot like the other sections. A strip suits normal monitors: three 560 px columns only just fit on 1920 px, and on a laptop a third column would fall below the others, where a meeting that starts soon is hard to see. On a 3440 px ultrawide monitor there is room for a column, and a vertical list reads more easily there.
+- **The 2400 px switch is a media query.** It is well above a 1920 px monitor and well below a 3440 px ultrawide one, and like the two-column grid it needs no script that measures the window.
+- **The calendar setting, not the snapshot, decides whether the meetings area shows.** A snapshot stored before the calendar was turned on has no meetings yet, so the area shows "Loading meetings..." until the first calendar refresh instead of an empty space.
+- **The strip opens at the first meeting that has not ended, once.** A later snapshot does not scroll it again, so the refresh every 2 minutes does not take the strip away from where the user moved it. A strip that is hidden at first scrolls when it first gets a width.
+- **One clock that ticks on each whole minute drives the time states and notes.** They move without a new snapshot.
+- **Time state is the accent color, response is the fill.** The two are independent, so they use different visual channels: color for past, running and coming, and the fill patterns Google Calendar uses for the response. A declined card has a dashed outline and a struck-through title, so it does not look like a grey ended card.
+- **Join opens a new browser window.** Meet is used next to the dashboard, not instead of it.
+- **A card shows only what needs attention until the pointer is on it.** Join shows until the meeting ends and answer buttons only while unanswered, so the strip stays quiet. On hover the card shows Join in its top-right corner and a Yes/Maybe/No icon pill in its bottom-right corner, always in the same places, over a fade that takes no clicks, so the card keeps its height and a click outside the buttons still opens the details. The details dialog keeps Join after the end, because meetings often run over.
+- **The card asks the background worker to answer, then waits for its refresh.** Like a Jira status change, the dashboard never edits the snapshot itself, so a card shows the new response only after Google confirmed it. The worker looks the meeting up in the stored snapshot, so a page can only answer a meeting it was shown.
+- **The description is reduced to text by pure string functions.** Google stores descriptions as HTML. Tags are dropped, line breaks kept, entities decoded and web addresses turned into link parts, so no markup ever reaches the page.
+
 ## Constraints and limitations
+- Meeting times are shown in the computer's time zone.
 - The thirteen workflow statuses are fixed in the extension. A status added to the Jira workflow shows up in a neutral color after the known groups until it is added to the table.
 - The age shown in the header and on cards is computed at render time and does not tick while the page stays open; it moves on the next snapshot.

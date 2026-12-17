@@ -34,6 +34,7 @@ export const installChromeStub = (): void => {
         openOptionsPage: () => {},
       },
       tabs: { create: () => {} },
+      windows: { create: async () => {} },
     },
   });
 };

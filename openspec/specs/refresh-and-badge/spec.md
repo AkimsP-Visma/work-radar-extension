@@ -6,7 +6,7 @@ Defines how Work Radar refreshes GitHub and Jira data in the background, what a 
 ## Requirements
 
 ### Requirement: Keep a snapshot of five sections
-Each refresh SHALL produce a snapshot with the sections "awaiting my review", "my open pull requests", "assigned to me", "Jira assigned to me" and "Jira filter", the failure message of every source that failed, and the time of the refresh, and SHALL store it so that it survives a browser restart.
+Each refresh SHALL produce a snapshot with the sections "awaiting my review", "my open pull requests", "assigned to me", "Jira assigned to me" and "Jira filter", today's meetings, the failure message of every source that failed, and the time of the refresh, and SHALL store it so that it survives a browser restart.
 
 #### Scenario: Both sources work
 ID: S-MR7P6C
@@ -17,6 +17,11 @@ ID: S-MR7P6C
 ID: S-HH1TDV
 - **WHEN** the browser is restarted
 - **THEN** the popup and dashboard show the last stored snapshot until the next refresh completes
+
+#### Scenario: Calendar works
+ID: S-7S7FWC
+- **WHEN** the calendar is turned on and Google Calendar is reachable
+- **THEN** the snapshot holds today's meetings
 
 ### Requirement: A failing source does not affect the other
 When GitHub fails the extension SHALL still fill the Jira sections, and when Jira fails it SHALL still fill the GitHub sections. The sections of a failed source SHALL be empty and its failure message SHALL be recorded.
@@ -113,3 +118,21 @@ Each failed refresh of a source SHALL be written to the extension's background c
 ID: S-80ZCZS
 - **WHEN** Jira rejects a refresh
 - **THEN** the background console shows "Work Radar: jira refresh failed:" followed by the message
+
+### Requirement: The calendar does not change the badge
+Meetings SHALL NOT be counted in the badge, and a calendar failure SHALL NOT turn the badge into "!". A failing calendar SHALL NOT affect the GitHub and Jira sections, and a failing GitHub or Jira SHALL NOT affect the meetings.
+
+#### Scenario: Meeting starts soon
+ID: S-JNEESC
+- **WHEN** a meeting starts in 2 minutes and nothing else waits on the user
+- **THEN** the badge shows nothing
+
+#### Scenario: Not signed in to Google
+ID: S-E5J4ZE
+- **WHEN** the calendar fails and GitHub and Jira succeed
+- **THEN** the badge shows the count of what waits on the user, not "!"
+
+#### Scenario: Jira fails
+ID: S-3KEC5Z
+- **WHEN** Jira fails and the calendar succeeds
+- **THEN** the snapshot holds today's meetings

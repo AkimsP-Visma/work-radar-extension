@@ -118,6 +118,17 @@
       <small class="muted">Optional. Shown as its own section.</small>
     </label>
 
+    <label class="switch">
+      <span class="switch-row">
+        <input type="checkbox" bind:checked={settings.isCalendarEnabled} />
+        Show today's Google Calendar meetings
+      </span>
+      <small class="muted">
+        The meetings are read from the Google account this browser is signed in to, for the Jira account email above.
+        No Google password or token is saved.
+      </small>
+    </label>
+
     <div class="actions">
       <button class="primary" type="submit">Save</button>
       {#if isSaved}<span class="muted">Saved</span>{/if}
@@ -151,6 +162,11 @@
     border-radius: 6px;
     background: var(--surface);
     color: var(--text);
+  }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .token-row {
     display: flex;
