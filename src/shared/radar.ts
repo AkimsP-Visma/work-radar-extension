@@ -1,3 +1,5 @@
+import type { CalendarClient } from './calendar-client.ts';
+import { loadCalendar } from './calendar-source.ts';
 import type { GithubClient } from './github-client.ts';
 import type { JiraClient } from './jira-client.ts';
 import type { PullRequestCounts } from './pull-request-counts.ts';
@@ -81,9 +83,11 @@ const loadWorkflowStatuses = async (
 };
 
 export interface RefreshInput {
-  settings: Pick<Settings, 'jiraFilterJql'>;
+  settings: Pick<Settings, 'jiraFilterJql' | 'jiraEmail' | 'isCalendarEnabled'>;
   githubClient: GithubClient | null;
   jiraClient: JiraClient | null;
+  // Null while the calendar is turned off.
+  calendarClient?: CalendarClient | null;
   workflowRefs?: WorkflowRef[];
   now?: Date;
 }
@@ -92,12 +96,14 @@ export const refreshRadar = async ({
   settings,
   githubClient,
   jiraClient,
+  calendarClient = null,
   workflowRefs = [],
   now = new Date(),
 }: RefreshInput): Promise<Snapshot> => {
-  const [github, jira] = await Promise.all([
+  const [github, jira, calendar] = await Promise.all([
     loadSource('github', githubClient, loadGithubSections),
     loadSource('jira', jiraClient, (client) => loadJiraSections(client, settings.jiraFilterJql)),
+    loadCalendar(settings, calendarClient, now),
   ]);
 
   const pullRequestCounts = await loadPullRequestCounts(githubClient, jira.sections);
@@ -108,6 +114,7 @@ export const refreshRadar = async ({
     errors: { ...github.errors, ...jira.errors },
     pullRequestCounts,
     workflows,
+    ...(calendar && { calendar }),
     refreshedAt: now.toISOString(),
   };
 };

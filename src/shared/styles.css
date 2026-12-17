@@ -12,6 +12,9 @@
   --flagged-background: #fdf0d5;
   --ready: #0891b2;
   --ready-glow: #67e8f9;
+  --meeting-coming: #2563eb;
+  --meeting-running: #1a7f37;
+  --meeting-ended: #8c959f;
   color-scheme: light dark;
 }
 
@@ -30,6 +33,9 @@
     --flagged-background: #221f16;
     --ready: #06b6d4;
     --ready-glow: #a5f3fc;
+    --meeting-coming: #58a6ff;
+    --meeting-running: #3fb950;
+    --meeting-ended: #6e7681;
   }
 }
 

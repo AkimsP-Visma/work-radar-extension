@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { createCalendarSettingState } from '../shared/calendar-setting-state.svelte.ts';
   import { createCollapsedState } from '../shared/collapsed-state.svelte.ts';
   import { formatAge } from '../shared/format-age.ts';
+  import { meetingsView } from '../shared/meetings-view.ts';
   import { requestRefresh } from '../shared/messages.ts';
   import { pullRequestReadyReason } from '../shared/ready-to-move.ts';
   import { SECTION_DEFINITIONS } from '../shared/sections.ts';
@@ -12,6 +14,7 @@
   import { createWorkflowListState } from '../shared/workflow-list-state.svelte.ts';
   import ItemCard from './ItemCard.svelte';
   import JiraStatusGroups from './JiraStatusGroups.svelte';
+  import MeetingsPanel from './MeetingsPanel.svelte';
   import WorkflowSection from './WorkflowSection.svelte';
 
   const COLUMNS: SourceName[] = ['github', 'jira'];
@@ -22,6 +25,7 @@
   const snapshotState = createSnapshotState();
   const collapsedState = createCollapsedState();
   const workflowList = createWorkflowListState();
+  const calendarSetting = createCalendarSettingState();
   let isRefreshing = $state(false);
 
   const refresh = async () => {
@@ -45,6 +49,11 @@
   <SetupNotice />
 
   {#if snapshotState.current}
+    {@const meetings = meetingsView(calendarSetting.isEnabled, snapshotState.current.calendar)}
+    {@const calendar = meetings.kind === 'ready' ? meetings.calendar : null}
+    {#if meetings.kind !== 'hidden'}
+      <div class="meetings-strip"><MeetingsPanel {calendar} layout="strip" /></div>
+    {/if}
     <div class="columns">
       {#each COLUMNS as column (column)}
         {@const failureMessage = snapshotState.current.errors[column]}
@@ -88,6 +97,9 @@
           {/if}
         </div>
       {/each}
+      {#if meetings.kind !== 'hidden'}
+        <div class="meetings-column"><MeetingsPanel {calendar} layout="column" /></div>
+      {/if}
     </div>
   {:else}
     <p class="muted">Nothing loaded yet.</p>
@@ -119,5 +131,20 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
     gap: 0 40px;
     align-items: start;
+  }
+  /* The meetings are a strip above the columns, or a third column once the window is very wide. */
+  .meetings-column {
+    display: none;
+  }
+  @media (min-width: 2400px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(360px, 0.6fr);
+    }
+    .meetings-strip {
+      display: none;
+    }
+    .meetings-column {
+      display: block;
+    }
   }
 </style>

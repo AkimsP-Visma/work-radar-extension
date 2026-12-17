@@ -69,18 +69,48 @@ export interface WorkflowFailure {
 
 export type WorkflowStatus = WorkflowRunStatus | WorkflowFailure;
 
+export type MeetingResponse = 'accepted' | 'notAnswered' | 'tentative' | 'declined';
+
+export interface MeetingOrganizer {
+  name: string | null;
+  email: string;
+}
+
+// One occurrence of a timed meeting on the day of the snapshot.
+export interface Meeting {
+  // The occurrence id that Google Calendar answers are addressed to.
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  timeZone: string;
+  room: string | null;
+  meetUrl: string | null;
+  organizer: MeetingOrganizer | null;
+  // As Google stores it: HTML.
+  description: string;
+  response: MeetingResponse;
+  eventUrl: string;
+  canAnswer: boolean;
+}
+
+export type CalendarState = { meetings: Meeting[]; failure: null } | { meetings: []; failure: string };
+
 export interface Snapshot {
   sections: Sections;
   errors: Partial<Record<SourceName, string>>;
   // Pull requests that mention each Jira issue key; empty when they could not be counted.
   pullRequestCounts: Record<string, PullRequestCounts>;
   workflows: WorkflowStatus[];
+  // Absent while the calendar is turned off. Kept apart from errors, so it never touches the badge.
+  calendar?: CalendarState;
   refreshedAt: string;
 }
 
 export interface Settings {
   jiraEmail: string;
   jiraFilterJql: string;
+  isCalendarEnabled: boolean;
 }
 
 export type TokenName = 'github' | 'jira';

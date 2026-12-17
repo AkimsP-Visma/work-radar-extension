@@ -1,3 +1,4 @@
+import type { CalendarClientConfig } from './calendar-requests.ts';
 import { isTokenStorageKey } from './secure-store.ts';
 import type { Settings, Snapshot } from './types.ts';
 import { isWorkflowRef, type WorkflowRef } from './workflow-ref.ts';
@@ -7,6 +8,7 @@ const SNAPSHOT_KEY = 'snapshot';
 export const DEFAULT_SETTINGS: Settings = {
   jiraEmail: '',
   jiraFilterJql: '',
+  isCalendarEnabled: true,
 };
 
 // Where earlier versions kept the tokens in plain text.
@@ -30,6 +32,7 @@ export const loadSnapshot = async (): Promise<Snapshot | null> => {
 const KNOWN_IDS_KEY = 'knownWaitingIds';
 const COLLAPSED_KEY = 'collapsedStatuses';
 const WORKFLOWS_KEY = 'watchedWorkflows';
+const CALENDAR_CLIENT_KEY = 'calendarClient';
 
 export const loadKnownIds = async (): Promise<string[] | null> => {
   const stored = await chrome.storage.local.get(KNOWN_IDS_KEY);
@@ -55,6 +58,14 @@ export const loadWorkflowRefs = async (): Promise<WorkflowRef[]> => {
 
 export const saveWorkflowRefs = (refs: WorkflowRef[]): Promise<void> =>
   chrome.storage.local.set({ [WORKFLOWS_KEY]: refs });
+
+export const loadCalendarClientConfig = async (): Promise<CalendarClientConfig | null> => {
+  const stored = await chrome.storage.local.get(CALENDAR_CLIENT_KEY);
+  return (stored[CALENDAR_CLIENT_KEY] as CalendarClientConfig | undefined) ?? null;
+};
+
+export const saveCalendarClientConfig = (config: CalendarClientConfig): Promise<void> =>
+  chrome.storage.local.set({ [CALENDAR_CLIENT_KEY]: config });
 
 export const onSnapshotChanged = (listener: (snapshot: Snapshot) => void): void => {
   chrome.storage.onChanged.addListener((changes, area) => {

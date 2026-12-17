@@ -1,7 +1,7 @@
 import { toggleCollapsed } from '../../src/shared/collapsed-groups.ts';
 import { setToken } from '../../src/shared/secure-store.ts';
 import { saveCollapsedStatuses, saveSettings, saveSnapshot, saveWorkflowRefs } from '../../src/shared/storage.ts';
-import type { GithubItem, JiraItem, Label, Snapshot, WorkflowStatus } from '../../src/shared/types.ts';
+import type { GithubItem, JiraItem, Label, Meeting, Snapshot, WorkflowStatus } from '../../src/shared/types.ts';
 
 const MINUTE_MS = 60_000;
 const HOUR = 60;
@@ -51,6 +51,46 @@ const issue = (key: string, status: string, fields: Partial<JiraItem>): JiraItem
   updatedAt: ago(3 * HOUR),
   ...fields,
 });
+
+// Meeting times are whole quarters around the moment the page opens, so every time state shows in the picture.
+const QUARTER_MS = 15 * MINUTE_MS;
+const FIVE_MINUTES_MS = 5 * MINUTE_MS;
+const pageOpenedMs = Date.now();
+const anchorMs = Math.floor(pageOpenedMs / QUARTER_MS) * QUARTER_MS;
+// The last whole five minutes before five minutes from now: always less than five minutes ahead.
+const soonStartMs = Math.floor((pageOpenedMs + FIVE_MINUTES_MS - 1) / FIVE_MINUTES_MS) * FIVE_MINUTES_MS;
+const quarters = (count: number): number => anchorMs + count * QUARTER_MS;
+
+const meeting = (id: string, startMs: number, endMs: number, fields: Partial<Meeting>): Meeting => ({
+  id,
+  title: '',
+  start: new Date(startMs).toISOString(),
+  end: new Date(endMs).toISOString(),
+  timeZone: 'Europe/Riga',
+  room: null,
+  meetUrl: `https://meet.google.com/${id}`,
+  organizer: { name: 'Kārlis', email: 'karlis@example.com' },
+  description: '',
+  response: 'accepted',
+  eventUrl: `https://example.com/calendar/${id}`,
+  canAnswer: true,
+  ...fields,
+});
+
+const MEETINGS: Meeting[] = [
+  meeting('standup', quarters(-10), quarters(-9), { title: 'Daily standup', room: 'Riga 4.2' }),
+  meeting('pricing', quarters(-8), quarters(-6), { title: 'Pricing for the Comic Sans add-on', response: 'declined' }),
+  meeting('pairing', quarters(-1), quarters(2), { title: 'Pairing: overtime for dogs', organizer: null, canAnswer: false }),
+  meeting('demo', soonStartMs, soonStartMs + 2 * QUARTER_MS, { title: 'Sprint demo', room: 'Big room', response: 'notAnswered' }),
+  meeting('refinement', quarters(4), quarters(6), {
+    title: 'Refinement: export plans as .mp3',
+    response: 'tentative',
+    description: 'Agenda<br>1. Bitrate<br>2. Licensing<br>Notes: https://example.com/notes',
+  }),
+  meeting('lunch', quarters(6), quarters(8), { title: 'Lunch', meetUrl: null, room: 'Office kitchen', canAnswer: false }),
+  meeting('retro', quarters(9), quarters(11), { title: 'Retro: why is the button so blue', response: 'notAnswered' }),
+  meeting('town-hall', quarters(12), quarters(14), { title: 'Town hall', response: 'declined' }),
+];
 
 const WORKFLOWS = [
   {
@@ -124,6 +164,7 @@ const buildSnapshot = (): Snapshot => ({
     'NUMO-110': { open: 0, draft: 0, merged: 1, approved: 0 },
   },
   workflows: WORKFLOWS,
+  calendar: { meetings: MEETINGS, failure: null },
   refreshedAt: new Date().toISOString(),
 });
 
@@ -131,7 +172,7 @@ const COLLAPSED_STATUSES = ['Open', 'Waiting to Merge', 'Ready for Test'];
 
 // Goes through the functions the extension itself uses, so the stored shapes cannot drift from the real ones.
 export const seedSampleData = async (): Promise<void> => {
-  await saveSettings({ jiraEmail: 'dev@example.com', jiraFilterJql: 'assignee is not EMPTY' });
+  await saveSettings({ jiraEmail: 'dev@example.com', jiraFilterJql: 'assignee is not EMPTY', isCalendarEnabled: true });
   await Promise.all([setToken('github', 'sample'), setToken('jira', 'sample')]);
   await saveSnapshot(buildSnapshot());
   await saveWorkflowRefs(WORKFLOWS.map(({ ref }) => ref));

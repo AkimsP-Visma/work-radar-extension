@@ -1,8 +1,19 @@
+import { createCalendarClient } from '../shared/calendar-client.ts';
 import { createClients } from '../shared/clients.ts';
 import { badgeText, refreshRadar } from '../shared/radar.ts';
 import { loadTokens } from '../shared/secure-store.ts';
-import { loadSettings, loadWorkflowRefs, onSettingsChanged, removePlaintextTokens, saveSnapshot } from '../shared/storage.ts';
-import { isCredentialTestRequest, isJiraRequest, REFRESH_MESSAGE } from '../shared/messages.ts';
+import {
+  loadCalendarClientConfig,
+  loadSettings,
+  loadSnapshot,
+  loadWorkflowRefs,
+  onSettingsChanged,
+  removePlaintextTokens,
+  saveCalendarClientConfig,
+  saveSnapshot,
+} from '../shared/storage.ts';
+import { isCalendarAnswerRequest, isCredentialTestRequest, isJiraRequest, REFRESH_MESSAGE } from '../shared/messages.ts';
+import { answerCalendarRequest } from './calendar-requests.ts';
 import { badgeTitle } from '../shared/waiting.ts';
 import { answerCredentialTest } from './credential-test.ts';
 import { answerJiraRequest } from './jira-requests.ts';
@@ -22,10 +33,20 @@ const loadClients = async () => {
   return { settings, ...createClients(settings, tokens) };
 };
 
+const calendarClient = createCalendarClient({
+  configStore: { load: loadCalendarClientConfig, save: saveCalendarClientConfig },
+});
+
 const refresh = async (): Promise<void> => {
   const { settings, githubClient, jiraClient } = await loadClients();
   const workflowRefs = await loadWorkflowRefs();
-  const snapshot = await refreshRadar({ settings, githubClient, jiraClient, workflowRefs });
+  const snapshot = await refreshRadar({
+    settings,
+    githubClient,
+    jiraClient,
+    calendarClient: settings.isCalendarEnabled ? calendarClient : null,
+    workflowRefs,
+  });
 
   for (const [source, message] of Object.entries(snapshot.errors)) {
     console.error(`Work Radar: ${source} refresh failed: ${message}`);
@@ -76,6 +97,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (isJiraRequest(message)) {
     answerJiraRequest(message, async () => (await loadClients()).jiraClient).then(sendResponse);
+    return true;
+  }
+  if (isCalendarAnswerRequest(message)) {
+    answerCalendarRequest(message, { loadSettings, loadSnapshot, calendarClient, refresh }).then(sendResponse);
     return true;
   }
   if (isCredentialTestRequest(message)) {
