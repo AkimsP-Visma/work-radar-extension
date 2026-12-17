@@ -24,6 +24,13 @@ const answerState = (guests: Guest[]): Pick<Meeting, 'response' | 'canAnswer'> =
 const roomOf = (event: EventFields): string | null =>
   event.location ?? event.guests.find((guest) => guest.isRoom)?.name ?? null;
 
+// Google often leaves the organizer's name out; the guest list may still have it.
+const organizerOf = (event: EventFields): Meeting['organizer'] => {
+  if (!event.organizer) return null;
+  const { email, name } = event.organizer;
+  return { email, name: name ?? event.guests.find((guest) => guest.email === email)?.name ?? null };
+};
+
 const toMeeting = (event: EventFields, id: string, startMs: number, endMs: number): Meeting => ({
   id,
   title: event.title,
@@ -32,7 +39,7 @@ const toMeeting = (event: EventFields, id: string, startMs: number, endMs: numbe
   timeZone: event.timeZone,
   room: roomOf(event),
   meetUrl: event.meetUrl,
-  organizer: event.organizer,
+  organizer: organizerOf(event),
   description: event.description,
   ...answerState(event.guests),
   eventUrl: event.eventUrl,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { firstUnfinishedIndex, meetingNote, meetingTimeState } from '../src/shared/meeting-time.ts';
+import { firstUnfinishedIndex, formatMeetingLength, meetingNote, meetingTimeState } from '../src/shared/meeting-time.ts';
 
 const at = (time) => Date.parse(`2026-12-17T${time}:00Z`);
 const meeting = (start, end) => ({ start: `2026-12-17T${start}:00Z`, end: `2026-12-17T${end}:00Z` });
@@ -41,4 +41,9 @@ test('finds the earliest meeting that has not ended', () => {
   const day = [meeting('09:00', '09:30'), meeting('10:00', '10:30'), meeting('13:00', '14:00'), meeting('15:00', '15:30')];
   assert.equal(firstUnfinishedIndex(day, at('13:10')), 2);
   assert.equal(firstUnfinishedIndex(day, at('16:00')), -1);
+});
+
+test('states the length of a meeting', () => {
+  assert.equal(formatMeetingLength(meeting('11:30', '11:45')), '15m');
+  assert.equal(formatMeetingLength(meeting('13:00', '14:30')), '1h 30m');
 });

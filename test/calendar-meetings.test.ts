@@ -23,7 +23,7 @@ const meetingsOn = (date, text = RESPONSE_TEXT, offset) => readMeetingsOfDay(tex
 const summary = (meetings) => meetings.map(({ title, start }) => ({ title, start: rigaTime(start) }));
 
 // Builds a positional event the way the Calendar endpoint sends it, with only the fields a test needs.
-const event = ({ id, title, start, end, zone = ZONE, rules, guests, location, outOfOffice, workingLocation, allDay }) => {
+const event = ({ id, title, start, end, zone = ZONE, rules, guests, location, outOfOffice, workingLocation, allDay, organizerName = 'Organizer' }) => {
   const row = Array(EVENT_LENGTH).fill(null);
   row[0] = id;
   row[2] = `https://example.com/${id}`;
@@ -31,7 +31,7 @@ const event = ({ id, title, start, end, zone = ZONE, rules, guests, location, ou
   row[7] = location ?? null;
   row[12] = rules ?? null;
   row[20] = guests ?? [];
-  row[34] = ['organizer@example.com', 'Organizer'];
+  row[34] = ['organizer@example.com', organizerName];
   row[35] = allDay ? [Date.parse(start)] : [null, [Date.parse(start)], zone];
   row[36] = allDay ? [Date.parse(end)] : [null, [Date.parse(end)], zone];
   if (outOfOffice) row[61] = [['Away', null, true, true]];
@@ -161,4 +161,10 @@ test('reports an error code from Google Calendar', () => {
 test('reports an answer that is not the expected shape', () => {
   assert.throws(() => meetingsOn('2026-12-17', '<html></html>'), /not JSON/);
   assert.throws(() => meetingsOn('2026-12-17', '[["other", 0]]'), /unknown shape/);
+});
+
+test('takes the organizer name from the guest list when the organizer field has none', () => {
+  const guests = [guest('organizer@example.com', 3, { isOrganizer: true, name: 'Olga Organizer' }), guest('me@example.com', 0, { isSelf: true })];
+  const invite = event({ id: 'named', title: 'Sync', start: '2026-12-17T10:00:00+02:00', end: '2026-12-17T10:30:00+02:00', guests, organizerName: null });
+  assert.deepEqual(meetingsOn('2026-12-17', responseWith(invite))[0].organizer, { email: 'organizer@example.com', name: 'Olga Organizer' });
 });

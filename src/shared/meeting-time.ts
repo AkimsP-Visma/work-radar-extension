@@ -33,6 +33,9 @@ export const meetingNote = (meeting: MeetingTimes, nowMs: number): string => {
   return `in ${formatMinutes(minutesUntil(meeting.start, nowMs))}`;
 };
 
+export const formatMeetingLength = (meeting: MeetingTimes): string =>
+  formatMinutes(Math.round((Date.parse(meeting.end) - Date.parse(meeting.start)) / MS_PER_MINUTE));
+
 // In the computer's time zone, like the rest of the dashboard.
 export const formatTimeRange = (meeting: MeetingTimes): string =>
   `${clockFormat.format(new Date(meeting.start))}-${clockFormat.format(new Date(meeting.end))}`;

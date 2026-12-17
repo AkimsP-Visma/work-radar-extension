@@ -137,7 +137,7 @@ ID: S-WF33TH
 
 #### Scenario: Ended meeting
 ID: S-E6WW3J
-- **WHEN** a meeting has ended
+- **WHEN** a meeting has ended and the pointer is not on its card
 - **THEN** its card has no Join button
 
 ### Requirement: Color meetings by time
@@ -201,13 +201,36 @@ ID: S-GXMXMV
 
 #### Scenario: Answered meeting
 ID: S-VW0E8G
-- **WHEN** the user already answered a meeting
+- **WHEN** the user already answered a meeting and the pointer is not on its card
 - **THEN** its card shows no answer buttons
 
 #### Scenario: Answer fails
 ID: S-N33A1J
 - **WHEN** Google refuses the answer
 - **THEN** the card shows the failure message and keeps its fill
+
+### Requirement: Show all card actions while the pointer is on a card
+While the pointer is on a meeting card, or the keyboard focus is in it, the card SHALL show a Join button when the meeting has a Meet address, also after it ended, and Yes, Maybe and No buttons that show the current response when the user is invited and does not organize it. These buttons MAY cover the end of the card's text, the card SHALL keep its height, and the left part of the card SHALL stay free, so that a click there opens the meeting's details.
+
+#### Scenario: Join on an ended meeting
+ID: S-QYG3T6
+- **WHEN** the pointer is on the card of an ended meeting with a Meet address
+- **THEN** the card shows a Join button
+
+#### Scenario: Change an answer from the card
+ID: S-9P3VMB
+- **WHEN** the pointer is on the card of an accepted meeting
+- **THEN** the card shows Yes, Maybe and No, with Yes marked as chosen
+
+#### Scenario: Own meeting on hover
+ID: S-5GHDC9
+- **WHEN** the pointer is on the card of a meeting the user organizes
+- **THEN** the card shows no answer buttons
+
+#### Scenario: Open details on hover
+ID: S-7Y0GAY
+- **WHEN** the pointer is on a card and the user clicks its time
+- **THEN** the meeting's details open
 
 ### Requirement: Show a meeting's details
 Activating a meeting card, apart from its buttons, SHALL open an overlay with the title, the date and time, the room, the organizer, the description, a Join button when the meeting has a Meet address, an "Open in Google Calendar" link that opens the event in a new tab, and Yes, Maybe and No buttons that show the current response when the user is invited and does not organize it. Escape, a close button and a click outside SHALL close the overlay.
