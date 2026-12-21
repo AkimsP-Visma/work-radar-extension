@@ -18,6 +18,11 @@ ID: S-HVSDGG
 - **WHEN** the first refresh after local midnight runs
 - **THEN** the snapshot holds the meetings of the new day and none of the day before
 
+#### Scenario: Calendar page without the answer token
+ID: S-E2H566
+- **WHEN** the Calendar page does not hold the token that answers need
+- **THEN** the snapshot holds the meetings of the current local day
+
 #### Scenario: Calendar turned off
 ID: S-VX2GH5
 - **WHEN** the calendar is turned off
@@ -124,7 +129,7 @@ ID: S-7HHQAB
 - **THEN** the calendar failure starts with "Google Calendar could not be read."
 
 ### Requirement: Answer an invitation
-For a meeting the user is invited to and does not organize, the extension SHALL be able to answer the invitation with "accepted", "tentative" or "declined" for that occurrence only, and SHALL refresh after the answer. When Google refuses the answer, the meeting SHALL keep its response and the failure message SHALL be shown.
+For a meeting the user is invited to and does not organize, the extension SHALL be able to answer the invitation with "accepted", "tentative" or "declined" for that occurrence only, and SHALL refresh after the answer. When Google refuses the answer or the answer cannot be sent, the meeting SHALL keep its response and the failure message SHALL be shown.
 
 #### Scenario: Accept
 ID: S-Q3MEH2
@@ -145,3 +150,8 @@ ID: S-QH1J1D
 ID: S-HNDXE1
 - **WHEN** Google refuses the answer
 - **THEN** the meeting keeps its response and the failure message is shown
+
+#### Scenario: Answer token missing
+ID: S-VHD4D4
+- **WHEN** the Calendar page does not hold the token that answers need
+- **THEN** no answer is sent to Google
