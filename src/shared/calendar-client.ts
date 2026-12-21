@@ -49,15 +49,17 @@ const assertSignedIn = (response: Response): void => {
 export const createCalendarClient = ({
   configStore,
   fetchFn = fetch,
+  now = Date.now,
 }: {
   configStore: CalendarConfigStore;
   fetchFn?: typeof fetch;
+  now?: () => number;
 }): CalendarClient => {
   const readPageConfig = async (): Promise<CalendarClientConfig> => {
     const response = await fetchFn(PAGE_URL, { method: 'GET', ...WITH_SESSION_COOKIE });
     assertSignedIn(response);
     if (!response.ok) throw new Error(`The Calendar page answered ${response.status}.`);
-    const config = readClientConfig(await response.text());
+    const config = readClientConfig(await response.text(), now());
     if (!config) throw new Error('The Calendar page has no client configuration.');
     await configStore.save(config);
     return config;
@@ -91,7 +93,8 @@ export const createCalendarClient = ({
     }
   };
 
-  const sendAnswer = (email: string, meeting: Meeting, answer: MeetingAnswer, config: CalendarClientConfig) => {
+  const sendAnswer = async (email: string, meeting: Meeting, answer: MeetingAnswer, config: CalendarClientConfig) => {
+    if (!config.secid) throw new Error('The Calendar page has no anti-forgery token, so the answer was not sent.');
     const fReq = JSON.stringify(syncRequest(answerOperation(email, meeting, answer), config));
     return post(SYNC_URL, { 'f.req': fReq, secid: config.secid }, WRITE_HEADERS);
   };
@@ -99,8 +102,9 @@ export const createCalendarClient = ({
   // Setting a response is idempotent, so one retry with a fresh secid cannot answer twice.
   const answer = async (email: string, meeting: Meeting, meetingAnswer: MeetingAnswer): Promise<void> => {
     const storedConfig = await configStore.load();
-    let response = await sendAnswer(email, meeting, meetingAnswer, storedConfig ?? (await readPageConfig()));
-    if (storedConfig && !response.ok) response = await sendAnswer(email, meeting, meetingAnswer, await readPageConfig());
+    const usableConfig = storedConfig?.secid ? storedConfig : null;
+    let response = await sendAnswer(email, meeting, meetingAnswer, usableConfig ?? (await readPageConfig()));
+    if (usableConfig && !response.ok) response = await sendAnswer(email, meeting, meetingAnswer, await readPageConfig());
     assertSignedIn(response);
     if (!response.ok) throw new Error(`Google Calendar refused the answer (${response.status}).`);
     if (!isSyncAccepted(await response.text())) throw new Error('Google Calendar did not confirm the answer.');

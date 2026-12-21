@@ -5,8 +5,8 @@ import type { Meeting, MeetingResponse } from './types.ts';
 export interface CalendarClientConfig {
   build: string;
   server: string;
-  // The page's anti-forgery token, needed for writes.
-  secid: string;
+  // The page's anti-forgery token, needed only for writes. Null when the page does not hold it where expected.
+  secid: string | null;
 }
 
 export type MeetingAnswer = Exclude<MeetingResponse, 'notAnswered'>;
@@ -25,11 +25,29 @@ const SYNC_SUCCESS_CODE = 0;
 
 const RESPONSE_CODES: Record<MeetingResponse, number> = { notAnswered: 0, declined: 1, tentative: 2, accepted: 3 };
 
-const PAGE_CONFIG_PATTERN = /"(calendar\.web_\d{8}\.\d+_p\d+)"[^\]]*?,"([A-Za-z0-9_-]{27})",null,"(prod-\d+-[a-z]+\.web)"/;
+// Each value is found on its own, so a change in the page around one of them cannot hide the others.
+const BUILD_PATTERN = /calendar\.web_\d{8}\.\d+_p\d+/;
+const SERVER_PATTERN = /prod-\d+-[a-z]+\.web/;
+// secid is a token, optionally followed by a colon and the time the page was made in milliseconds.
+const SECID_BEFORE_SERVER_PATTERN = /"([A-Za-z0-9_-]{20,}(?::\d+)?)",null,"prod-\d+-[a-z]+\.web"/;
+const TIMED_TOKEN_PATTERN = /"([A-Za-z0-9_-]{20,}:(\d{13}))"/g;
+const PAGE_TIME_TOLERANCE_MS = 86_400_000;
 
-export const readClientConfig = (pageHtml: string): CalendarClientConfig | null => {
-  const match = PAGE_CONFIG_PATTERN.exec(pageHtml);
-  return match ? { build: match[1], secid: match[2], server: match[3] } : null;
+// When the page moves secid, its own format still finds it: the only token whose time is close to now.
+const findTimedSecid = (pageHtml: string, nowMs: number): string | null => {
+  const candidates = [...pageHtml.matchAll(TIMED_TOKEN_PATTERN)]
+    .filter((match) => Math.abs(Number(match[2]) - nowMs) <= PAGE_TIME_TOLERANCE_MS)
+    .map((match) => match[1]);
+  const distinct = [...new Set(candidates)];
+  return distinct.length === 1 ? distinct[0] : null;
+};
+
+export const readClientConfig = (pageHtml: string, nowMs: number): CalendarClientConfig | null => {
+  const build = BUILD_PATTERN.exec(pageHtml)?.[0];
+  const server = SERVER_PATTERN.exec(pageHtml)?.[0];
+  if (!build || !server) return null;
+  const secid = SECID_BEFORE_SERVER_PATTERN.exec(pageHtml)?.[1] ?? findTimedSecid(pageHtml, nowMs);
+  return { build, server, secid };
 };
 
 const clientDescriptor = ({ build, server }: CalendarClientConfig): unknown[] => [

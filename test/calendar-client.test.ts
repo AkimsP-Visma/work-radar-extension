@@ -7,6 +7,15 @@ const RESPONSE_TEXT = `)]}'\n${readFileSync(new URL('./fixtures/calendar-respons
 const PAGE_URL = 'https://calendar.google.com/calendar/u/0/r';
 const SECID = 'A'.repeat(27);
 const PAGE_HTML = `<script>var c=[null,"calendar.web_20261215.03_p1",1,"x","${SECID}",null,"prod-04-eu.web"]</script>`;
+// The shape of the page from 2026-12-16: the build only in a meta tag, and secid a token, a colon and a time in
+// milliseconds.
+const NEWER_SECID = `${'D'.repeat(28)}:1797843135555`;
+const newerPageHtml = (fieldBeforeServer) =>
+  '<meta name="build-label" content="calendar.web_20261216.17_p0"><script>var c=[null,"20261221",null,20000,3000,' +
+  `"${'C'.repeat(27)}",null,null,null,0,null,null,null,null,null,null,null,"${fieldBeforeServer}",null,"prod-00-eu.web",` +
+  '"(GMT+02:00) Eastern European Time - Riga"]</script>';
+const NEWER_PAGE_HTML = newerPageHtml(NEWER_SECID);
+const PAGE_WITHOUT_SECID_HTML = newerPageHtml('Europe/Riga');
 const STORED = { build: 'calendar.web_20260101.01_p0', server: 'prod-01-eu.web', secid: 'B'.repeat(27) };
 const DAY = { startMs: Date.parse('2026-12-15T00:00:00+02:00'), endMs: Date.parse('2026-12-16T00:00:00+02:00') };
 const SIGN_IN_URL = 'https://accounts.google.com/v3/signin/identifier';
@@ -66,6 +75,65 @@ test('reads the client build and secid from the Calendar page when none is store
   const fifteenthOfDecember = Date.UTC(2026, 11, 15) / 86_400_000;
   assert.deepEqual(range, [null, null, fifteenthOfDecember - 1, fifteenthOfDecember + 1]);
   assert.equal(calls[1].form.has('secid'), false);
+});
+
+test('reads meetings when the Calendar page has no secid where it is expected', { meta: { verifies: ['S-E2H566'] } }, async () => {
+  const store = memoryStore();
+  const { fetchFn, calls } = scriptedFetch({
+    [PAGE_URL]: [() => respond(PAGE_WITHOUT_SECID_HTML, PAGE_URL)],
+    [EVENT_RANGE]: [() => respond(RESPONSE_TEXT, EVENT_RANGE)],
+  });
+
+  const meetings = await createCalendarClient({ configStore: store, fetchFn }).fetchMeetings('me@example.com', DAY);
+
+  assert.equal(meetings.length, 5);
+  assert.deepEqual(store.saved, [{ build: 'calendar.web_20261216.17_p0', server: 'prod-00-eu.web', secid: null }]);
+  const [[, , descriptor]] = JSON.parse(calls[1].form.get('f.req'));
+  assert.equal(descriptor[2], 'calendar.web_20261216.17_p0');
+  assert.equal(descriptor[10], 'prod-00-eu.web');
+});
+
+test('answers with a secid of the form token, colon and time', async () => {
+  const { fetchFn, calls } = scriptedFetch({
+    [PAGE_URL]: [() => respond(NEWER_PAGE_HTML, PAGE_URL)],
+    [SYNC]: [() => respond(SYNC_ACCEPTED, SYNC)],
+  });
+  await createCalendarClient({ configStore: memoryStore(), fetchFn }).answer('me@example.com', MEETING, 'accepted');
+
+  assert.equal(calls.at(-1).form.get('secid'), NEWER_SECID);
+});
+
+const PAGE_TIME_MS = 1797843135555;
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+const pageWithSecidsElsewhere = (...secids) =>
+  `${PAGE_WITHOUT_SECID_HTML}<script>var t=[${secids.map((secid) => `"x","${secid}",7`).join(',')}]</script>`;
+const answerFromPage = async (pageHtml, nowMs) => {
+  const { fetchFn, calls } = scriptedFetch({
+    [PAGE_URL]: [() => respond(pageHtml, PAGE_URL)],
+    [SYNC]: [() => respond(SYNC_ACCEPTED, SYNC)],
+  });
+  const client = createCalendarClient({ configStore: memoryStore(), fetchFn, now: () => nowMs });
+  await client.answer('me@example.com', MEETING, 'accepted');
+  return calls.at(-1).form.get('secid');
+};
+
+test('finds a secid of the form token, colon and a recent time anywhere in the page', async () => {
+  const secid = `${'E'.repeat(28)}:${PAGE_TIME_MS}`;
+
+  assert.equal(await answerFromPage(pageWithSecidsElsewhere(secid), PAGE_TIME_MS + 5 * MINUTE_MS), secid);
+});
+
+test('does not take a token whose time is more than a day away as the secid', async () => {
+  const oldToken = `${'E'.repeat(28)}:${PAGE_TIME_MS - 2 * DAY_MS}`;
+
+  await assert.rejects(answerFromPage(pageWithSecidsElsewhere(oldToken), PAGE_TIME_MS), /no anti-forgery token/);
+});
+
+test('does not guess between two tokens with a recent time', async () => {
+  const page = pageWithSecidsElsewhere(`${'E'.repeat(28)}:${PAGE_TIME_MS}`, `${'F'.repeat(28)}:${PAGE_TIME_MS}`);
+
+  await assert.rejects(answerFromPage(page, PAGE_TIME_MS), /no anti-forgery token/);
 });
 
 test('sends the session cookie to Google Calendar only', async () => {
@@ -169,6 +237,25 @@ test('retries an answer once with a fresh secid when Google refuses it', async (
   await createCalendarClient({ configStore: memoryStore(STORED), fetchFn }).answer('me@example.com', MEETING, 'declined');
 
   assert.equal(calls.at(-1).form.get('secid'), SECID);
+});
+
+test('reads the Calendar page for a secid when the stored configuration has none', async () => {
+  const { fetchFn, calls } = scriptedFetch({
+    [PAGE_URL]: [() => respond(PAGE_HTML, PAGE_URL)],
+    [SYNC]: [() => respond(SYNC_ACCEPTED, SYNC)],
+  });
+  const store = memoryStore({ ...STORED, secid: null });
+  await createCalendarClient({ configStore: store, fetchFn }).answer('me@example.com', MEETING, 'accepted');
+
+  assert.equal(calls.at(-1).form.get('secid'), SECID);
+});
+
+test('sends no answer when the Calendar page has no secid', { meta: { verifies: ['S-VHD4D4'] } }, async () => {
+  const { fetchFn, calls } = scriptedFetch({ [PAGE_URL]: [() => respond(PAGE_WITHOUT_SECID_HTML, PAGE_URL)], [SYNC]: [] });
+  const client = createCalendarClient({ configStore: memoryStore({ ...STORED, secid: null }), fetchFn });
+
+  await assert.rejects(client.answer('me@example.com', MEETING, 'accepted'), /no anti-forgery token/);
+  assert.equal(calls.filter((call) => call.url === SYNC).length, 0);
 });
 
 test('reports an answer that Google refuses twice', { meta: { verifies: ['S-HNDXE1'] } }, async () => {
