@@ -103,6 +103,39 @@ test('answers with a secid of the form token, colon and time', async () => {
   assert.equal(calls.at(-1).form.get('secid'), NEWER_SECID);
 });
 
+const PAGE_TIME_MS = 1797843135555;
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+const pageWithSecidsElsewhere = (...secids) =>
+  `${PAGE_WITHOUT_SECID_HTML}<script>var t=[${secids.map((secid) => `"x","${secid}",7`).join(',')}]</script>`;
+const answerFromPage = async (pageHtml, nowMs) => {
+  const { fetchFn, calls } = scriptedFetch({
+    [PAGE_URL]: [() => respond(pageHtml, PAGE_URL)],
+    [SYNC]: [() => respond(SYNC_ACCEPTED, SYNC)],
+  });
+  const client = createCalendarClient({ configStore: memoryStore(), fetchFn, now: () => nowMs });
+  await client.answer('me@example.com', MEETING, 'accepted');
+  return calls.at(-1).form.get('secid');
+};
+
+test('finds a secid of the form token, colon and a recent time anywhere in the page', async () => {
+  const secid = `${'E'.repeat(28)}:${PAGE_TIME_MS}`;
+
+  assert.equal(await answerFromPage(pageWithSecidsElsewhere(secid), PAGE_TIME_MS + 5 * MINUTE_MS), secid);
+});
+
+test('does not take a token whose time is more than a day away as the secid', async () => {
+  const oldToken = `${'E'.repeat(28)}:${PAGE_TIME_MS - 2 * DAY_MS}`;
+
+  await assert.rejects(answerFromPage(pageWithSecidsElsewhere(oldToken), PAGE_TIME_MS), /no anti-forgery token/);
+});
+
+test('does not guess between two tokens with a recent time', async () => {
+  const page = pageWithSecidsElsewhere(`${'E'.repeat(28)}:${PAGE_TIME_MS}`, `${'F'.repeat(28)}:${PAGE_TIME_MS}`);
+
+  await assert.rejects(answerFromPage(page, PAGE_TIME_MS), /no anti-forgery token/);
+});
+
 test('sends the session cookie to Google Calendar only', async () => {
   const { fetchFn, calls } = scriptedFetch({ [EVENT_RANGE]: [() => respond(RESPONSE_TEXT, EVENT_RANGE)] });
   await createCalendarClient({ configStore: memoryStore(STORED), fetchFn }).fetchMeetings('me@example.com', DAY);

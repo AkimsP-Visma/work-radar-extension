@@ -49,15 +49,17 @@ const assertSignedIn = (response: Response): void => {
 export const createCalendarClient = ({
   configStore,
   fetchFn = fetch,
+  now = Date.now,
 }: {
   configStore: CalendarConfigStore;
   fetchFn?: typeof fetch;
+  now?: () => number;
 }): CalendarClient => {
   const readPageConfig = async (): Promise<CalendarClientConfig> => {
     const response = await fetchFn(PAGE_URL, { method: 'GET', ...WITH_SESSION_COOKIE });
     assertSignedIn(response);
     if (!response.ok) throw new Error(`The Calendar page answered ${response.status}.`);
-    const config = readClientConfig(await response.text());
+    const config = readClientConfig(await response.text(), now());
     if (!config) throw new Error('The Calendar page has no client configuration.');
     await configStore.save(config);
     return config;
