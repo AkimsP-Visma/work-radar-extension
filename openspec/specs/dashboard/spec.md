@@ -565,16 +565,16 @@ ID: S-9S8D4K
 - **THEN** its card has a dashed outline and a struck-through, faded title
 
 ### Requirement: Answer an invitation from the dashboard
-A card of a meeting the user has not answered SHALL show Yes, Maybe and No buttons, unless the user organizes it. Pressing one SHALL answer the invitation with "accepted", "tentative" or "declined", and the card SHALL show the new fill after the refresh. When the answer fails, the card SHALL show the failure message.
+The Yes, Maybe and No buttons on a meeting card, shown while the pointer is on the card, SHALL answer the invitation with "accepted", "tentative" or "declined", and the card SHALL show the new fill after the refresh. When the answer fails, the card SHALL show the failure message.
 
 #### Scenario: Accept from the card
 ID: S-GXMXMV
-- **WHEN** the user presses Yes on a meeting that was not answered
-- **THEN** after the refresh the card has a solid fill and no answer buttons
+- **WHEN** the user presses Yes on the card of a meeting that was not answered
+- **THEN** after the refresh the card has a solid fill
 
-#### Scenario: Answered meeting
+#### Scenario: Pointer not on the card
 ID: S-VW0E8G
-- **WHEN** the user already answered a meeting and the pointer is not on its card
+- **WHEN** the pointer is not on a meeting card and the keyboard focus is not in it
 - **THEN** its card shows no answer buttons
 
 #### Scenario: Answer fails

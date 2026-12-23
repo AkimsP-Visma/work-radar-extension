@@ -9,7 +9,6 @@
 
   const timeState = $derived(meetingTimeState(meeting, nowMs));
   const note = $derived(meetingNote(meeting, nowMs));
-  const isAnswerShown = $derived(meeting.canAnswer && meeting.response === 'notAnswered');
   const hasBothHoverControls = $derived(meeting.meetUrl !== null && meeting.canAnswer);
   let hoverFailure = $state<string | null>(null);
 </script>
@@ -22,9 +21,6 @@
   <!-- The title button stretches over the whole card, so a click anywhere but on another button opens the details. -->
   <button type="button" class="title" onclick={onOpen}>{meeting.title}</button>
   {#if meeting.room}<div class="room">{meeting.room}</div>{/if}
-  {#if isAnswerShown}
-    <div class="actions"><MeetingAnswers {meeting} /></div>
-  {/if}
   {#if hoverFailure}<p class="error hover-failure" role="alert">{hoverFailure}</p>{/if}
   <!-- Hover controls sit in fixed corners, whatever the title length or the Meet link: Join top right, answers bottom right. -->
   {#if meeting.meetUrl}
@@ -141,13 +137,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-  }
   .hover-failure {
     position: relative;
     z-index: 1;
@@ -221,10 +210,6 @@
   }
   /* The camera takes the corner where the time note is. */
   article:hover:has(.join-tool) .note {
-    visibility: hidden;
-  }
-  /* On hover the pill replaces the card's text answer buttons; the keyboard keeps both reachable. */
-  article:hover .actions :global(.answers) {
     visibility: hidden;
   }
 </style>
