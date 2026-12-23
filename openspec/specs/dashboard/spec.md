@@ -491,12 +491,12 @@ ID: S-RYGQ9Y
 - **THEN** the column disappears and the strip appears
 
 ### Requirement: Describe a meeting on its card
-A meeting card SHALL show the start and end time, the title, the room when there is one, and a note that reads "in 12m" before the meeting starts, "ends in 20m" while it runs and nothing after it ends. A meeting with a Google Meet address that has not ended SHALL have a Join button that opens the Meet address in a new browser window.
+A meeting card SHALL show the start and end time, the title, the room when there is one, and a note that reads "in 12m" before the meeting starts, "ends in 20m" while it runs and nothing after it ends. A meeting with a Google Meet address SHALL have one Join button, with a video icon and the word "Join", that opens the Meet address in a new browser window. The button is shown only while the pointer is on the card or the keyboard focus is in it.
 
 #### Scenario: Meeting with a room and Meet
 ID: S-0FE1J1
 - **WHEN** a meeting from 10:30 to 11:00 has the room "Riga 4.2" and a Meet address, and it is 10:18
-- **THEN** the card shows "10:30-11:00", the title, "Riga 4.2", "in 12m" and a Join button
+- **THEN** the card shows "10:30-11:00", the title, "Riga 4.2" and "in 12m"
 
 #### Scenario: Join
 ID: S-SNDYSX
@@ -508,13 +508,13 @@ ID: S-WF33TH
 - **WHEN** a meeting has no Meet address
 - **THEN** its card has no Join button
 
-#### Scenario: Ended meeting
+#### Scenario: Pointer not on the card
 ID: S-E6WW3J
-- **WHEN** a meeting has ended and the pointer is not on its card
-- **THEN** its card has no Join button
+- **WHEN** a meeting has a Meet address and the pointer is not on its card
+- **THEN** its card shows no Join button
 
 ### Requirement: Color meetings by time
-A meeting card SHALL have a grey accent after the meeting ended, a green accent while it runs and a blue accent before it starts. A meeting that starts in 5 minutes or less SHALL have the green accent with a slow pulse and a prominent Join button. The accent SHALL change with the clock, without a refresh or a reload.
+A meeting card SHALL have a grey accent after the meeting ended, a green accent while it runs and a blue accent before it starts. A meeting that starts in 5 minutes or less SHALL have the green accent with a slow pulse. The accent SHALL change with the clock, without a refresh or a reload.
 
 #### Scenario: Ended
 ID: S-B14TSA
@@ -565,16 +565,16 @@ ID: S-9S8D4K
 - **THEN** its card has a dashed outline and a struck-through, faded title
 
 ### Requirement: Answer an invitation from the dashboard
-A card of a meeting the user has not answered SHALL show Yes, Maybe and No buttons, unless the user organizes it. Pressing one SHALL answer the invitation with "accepted", "tentative" or "declined", and the card SHALL show the new fill after the refresh. When the answer fails, the card SHALL show the failure message.
+The Yes, Maybe and No buttons on a meeting card, shown while the pointer is on the card, SHALL answer the invitation with "accepted", "tentative" or "declined", and the card SHALL show the new fill after the refresh. When the answer fails, the card SHALL show the failure message.
 
 #### Scenario: Accept from the card
 ID: S-GXMXMV
-- **WHEN** the user presses Yes on a meeting that was not answered
-- **THEN** after the refresh the card has a solid fill and no answer buttons
+- **WHEN** the user presses Yes on the card of a meeting that was not answered
+- **THEN** after the refresh the card has a solid fill
 
-#### Scenario: Answered meeting
+#### Scenario: Pointer not on the card
 ID: S-VW0E8G
-- **WHEN** the user already answered a meeting and the pointer is not on its card
+- **WHEN** the pointer is not on a meeting card and the keyboard focus is not in it
 - **THEN** its card shows no answer buttons
 
 #### Scenario: Answer fails
@@ -583,7 +583,7 @@ ID: S-N33A1J
 - **THEN** the card shows the failure message and keeps its fill
 
 ### Requirement: Show all card actions while the pointer is on a card
-While the pointer is on a meeting card, or the keyboard focus is in it, the card SHALL show a Join button when the meeting has a Meet address, also after it ended, and Yes, Maybe and No buttons that show the current response when the user is invited and does not organize it. These buttons MAY cover the end of the card's text, the card SHALL keep its height, and the left part of the card SHALL stay free, so that a click there opens the meeting's details.
+While the pointer is on a meeting card, or the keyboard focus is in it, the card SHALL show a Join button when the meeting has a Meet address, also after it ended, and Yes, Maybe and No buttons that show the current response when the user is invited and does not organize it. These buttons MAY cover the end of the card's text. A card that shows both the Join button and the answer buttons SHALL be tall enough that the two do not overlap, and the left part of the card SHALL stay free, so that a click there opens the meeting's details.
 
 #### Scenario: Join on an ended meeting
 ID: S-QYG3T6

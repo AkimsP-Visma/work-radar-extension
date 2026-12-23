@@ -10,13 +10,13 @@
     { answer: 'declined', label: 'No', icon: 'close' },
   ];
 
-  // Text buttons on a card, a segmented control in the details dialog, round icons in a card's hover column.
+  // A segmented control in the details dialog, round icons in a card's hover column.
   // The icons have no room for a message, so they hand the failure to the card instead of showing it.
   let {
     meeting,
-    variant = 'compact',
+    variant = 'segmented',
     failureMessage = $bindable(null),
-  }: { meeting: Meeting; variant?: 'compact' | 'segmented' | 'icons'; failureMessage?: string | null } = $props();
+  }: { meeting: Meeting; variant?: 'segmented' | 'icons'; failureMessage?: string | null } = $props();
   let pendingAnswer = $state<MeetingAnswer | null>(null);
 
   // The new response shows only after the worker's refresh, so the card never claims what Google did not confirm.

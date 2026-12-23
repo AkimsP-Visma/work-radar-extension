@@ -9,12 +9,11 @@
 
   const timeState = $derived(meetingTimeState(meeting, nowMs));
   const note = $derived(meetingNote(meeting, nowMs));
-  const isJoinShown = $derived(meeting.meetUrl !== null && timeState !== 'ended');
-  const isAnswerShown = $derived(meeting.canAnswer && meeting.response === 'notAnswered');
+  const hasBothHoverControls = $derived(meeting.meetUrl !== null && meeting.canAnswer);
   let hoverFailure = $state<string | null>(null);
 </script>
 
-<article class="meeting {timeState} {meeting.response}">
+<article class="meeting {timeState} {meeting.response}" class:both-controls={hasBothHoverControls}>
   <div class="time">
     <span>{formatTimeRange(meeting)}</span>
     {#if note}<span class="note">{note}</span>{/if}
@@ -22,21 +21,12 @@
   <!-- The title button stretches over the whole card, so a click anywhere but on another button opens the details. -->
   <button type="button" class="title" onclick={onOpen}>{meeting.title}</button>
   {#if meeting.room}<div class="room">{meeting.room}</div>{/if}
-  {#if isJoinShown || isAnswerShown}
-    <div class="actions">
-      {#if isJoinShown && meeting.meetUrl}
-        {@const meetUrl = meeting.meetUrl}
-        <button type="button" class="join" onclick={() => openMeetWindow(meetUrl)}>Join</button>
-      {/if}
-      {#if isAnswerShown}<MeetingAnswers {meeting} />{/if}
-    </div>
-  {/if}
   {#if hoverFailure}<p class="error hover-failure" role="alert">{hoverFailure}</p>{/if}
   <!-- Hover controls sit in fixed corners, whatever the title length or the Meet link: Join top right, answers bottom right. -->
   {#if meeting.meetUrl}
     {@const meetUrl = meeting.meetUrl}
-    <button type="button" class="hover-control join-tool" aria-label="Join" title="Join" onclick={() => openMeetWindow(meetUrl)}>
-      <MeetingIcon name="video" size={16} />
+    <button type="button" class="hover-control join-tool" onclick={() => openMeetWindow(meetUrl)}>
+      <MeetingIcon name="video" size={16} /> Join
     </button>
   {/if}
   {#if meeting.canAnswer}
@@ -147,19 +137,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .join {
-    position: relative;
-    z-index: 1;
-    padding: 2px 12px;
-    font-size: 12px;
-  }
   .hover-failure {
     position: relative;
     z-index: 1;
@@ -179,14 +156,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
+    gap: 5px;
     height: 26px;
-    padding: 0;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
     border: none;
-    border-radius: 999px;
     background: var(--tone);
     color: #ffffff;
     box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  }
+  /* Room for the Join button in the top corner and the answer pill in the bottom corner without overlap. */
+  article.both-controls {
+    min-height: 60px;
   }
   .answer-tool {
     bottom: 5px;
@@ -229,20 +211,5 @@
   /* The camera takes the corner where the time note is. */
   article:hover:has(.join-tool) .note {
     visibility: hidden;
-  }
-  /* On hover the pill replaces the card's text answer buttons; the keyboard keeps both reachable. */
-  article:hover .actions :global(.answers) {
-    visibility: hidden;
-  }
-  article.soon .join,
-  article.running .join {
-    background: var(--meeting-running);
-    border-color: var(--meeting-running);
-    color: #ffffff;
-    font-weight: 600;
-  }
-  article.soon .join {
-    padding: 4px 18px;
-    font-size: 14px;
   }
 </style>
